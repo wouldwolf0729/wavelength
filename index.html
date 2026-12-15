@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:,">
+<title>心靈共感</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f8;--panel:#fff;--panel2:#f4f6fc;--ink:#1d2440;--muted:#5d6785;--line:#ccd3e8;
+--accent:#3949ab;--accent-d:#283593;--soft:#e3e7f7;--coral:#e64a35;--teal:#00897b;--amber:#ef8f00;
+--red:#c62828;--shadow:0 2px 12px rgba(40,53,147,.14);--sticky:rgba(255,255,255,.97)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1120;--panel:#171d33;--panel2:#1e2745;--ink:#e9ecfa;
+--muted:#a7b0cf;--line:#323d63;--accent:#7986cb;--accent-d:#c5cae9;--soft:#232c4f;--coral:#ff8a75;
+--teal:#4db6ac;--amber:#ffb300;--red:#ef9a9a;--shadow:0 2px 12px rgba(0,0,0,.5);--sticky:rgba(23,29,51,.97)}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,summary{min-height:2.25rem;font:inherit}button{cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:12px 12px 44px}
+h1,h2,h3{font-family:"Noto Serif TC",serif;margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card>h2{font-size:1.15rem;margin-bottom:10px}.muted{color:var(--muted)}.small{font-size:.86rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--accent);
+background:var(--panel);color:var(--accent-d);border-radius:12px;padding:9px 16px;font-weight:700;min-height:44px}
+.btn.primary{background:var(--accent);color:#fff}.btn.coral{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.danger{border-color:var(--red);color:var(--red)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.big{font-size:1.1rem;padding:13px 24px;border-radius:14px}
+@media(prefers-color-scheme:dark){.btn.primary{color:#10162e}}
+input[type=text]{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;
+background:var(--panel2);color:var(--ink);font-size:1.05rem;min-height:48px}
+label.fld{display:block;font-weight:700;margin:12px 0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1 1 auto;min-width:0}
+.err{background:#fdecea;color:#8e1414;border:1px solid #f3b8b3;border-radius:12px;padding:11px 14px;margin-top:14px;font-weight:700}
+@media(prefers-color-scheme:dark){.err{background:#3d1a24;color:#ffcdd2;border-color:#7a3049}}
+.notice{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-top:14px;font-weight:700;line-height:1.6}
+.note{color:var(--muted);font-size:.88rem;line-height:1.65;margin:12px 0 0}
+.banner{margin-top:6px;border-radius:18px;color:#fff;padding:24px 26px 18px;position:relative;overflow:hidden;
+background:linear-gradient(115deg,#1a237e 0%,#3949ab 48%,#00838f 78%,#e64a35 130%);box-shadow:var(--shadow)}
+.banner h1{font-size:2.35rem;letter-spacing:.12em;color:#fff}.banner p{margin:9px 0 0;line-height:1.7;color:#e3e7fb;max-width:680px}
+.banner .wave{display:block;width:100%;height:44px;margin-top:10px}
+@media(max-width:640px){.banner h1{font-size:1.9rem}.banner{padding:20px 18px 14px}}
+.home-grid,.room-grid,.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.room-grid{grid-template-columns:1.25fr .95fr}.game-grid{grid-template-columns:1.15fr .85fr}
+@media(max-width:820px){.home-grid,.room-grid,.game-grid{grid-template-columns:1fr}}
+.seg{display:flex;gap:7px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-width:52px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);
+border-radius:12px;padding:9px 5px;font-weight:700;min-height:46px}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media(prefers-color-scheme:dark){.seg button.on{color:#10162e}}
+.home-btn{width:100%;margin-top:14px;min-height:52px;font-size:1.05rem}
+.code-input{text-transform:uppercase;letter-spacing:.35em;font-weight:900;text-align:center;font-size:1.3rem}
+details.rules summary{font-weight:900;font-size:1.1rem;cursor:pointer;padding:6px 0;font-family:"Noto Serif TC",serif}
+details.rules ul{margin:8px 0 4px;padding-left:1.25em;line-height:1.75}details.rules li{margin:6px 0}
+.actionbar{position:sticky;top:0;z-index:60;background:var(--sticky);border:1px solid var(--line);
+border-radius:16px;box-shadow:var(--shadow);padding:12px 16px;margin-top:6px;backdrop-filter:blur(6px)}
+.roomline{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:.9rem;font-weight:700}
+.roomcode{font-size:1.3rem;letter-spacing:.3em;color:var(--accent-d);font-weight:900}
+.phase{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.22rem;margin-top:4px}
+.instr{line-height:1.65;margin-top:3px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.countdown{font-size:1.25rem;font-weight:900;color:var(--accent-d);text-align:center;background:var(--soft);
+border-radius:12px;padding:13px;margin-bottom:12px}
+.step-tag{display:inline-block;background:var(--accent);color:#fff;border-radius:8px;font-size:.8rem;
+padding:2px 9px;margin-right:8px;vertical-align:2px;font-family:"Noto Sans TC",sans-serif}
+.player{display:flex;gap:11px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);
+border-radius:14px;margin-top:9px;background:var(--panel2)}
+.player.me{border-color:var(--accent)}.player.turn{box-shadow:0 0 0 2px var(--amber) inset}
+.player.seat-empty{border-style:dashed}
+.pdot{width:42px;height:42px;border-radius:50%;flex:0 0 42px;display:flex;align-items:center;justify-content:center;
+color:#fff;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.65)}
+.pname{font-weight:900}.badge{display:inline-block;background:var(--soft);color:var(--accent-d);border-radius:999px;
+font-size:.74rem;font-weight:700;padding:2px 9px;margin-left:6px;vertical-align:2px}
+.badge.ready{background:#d9f0d9;color:#1b5e20}.badge.psychic{background:#ffe0b2;color:#7a4a00}
+@media(prefers-color-scheme:dark){.badge.ready{background:#23402a;color:#a5d6a7}.badge.psychic{background:#4a3510;color:#ffcc80}}
+.pmeta{color:var(--muted);font-size:.89rem;line-height:1.55;margin-top:2px}
+.dot-on,.dot-off{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.dot-on{background:#43a047}.dot-off{background:#c62828}
+.team-head{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.team-head h3{font-size:1.05rem}.score{font-size:1.7rem;font-weight:900}
+.team0{color:#3949ab}.team1{color:#e64a35}
+@media(prefers-color-scheme:dark){.team0{color:#9fa8da}.team1{color:#ff8a75}}
+.dial-card{padding:10px 10px 14px}.dial-wrap{max-width:760px;margin:0 auto}
+.dial-wrap svg{display:block;width:100%;height:auto;touch-action:none}
+.dial-wrap.draggable svg{cursor:grab}.dial-wrap.draggable svg:active{cursor:grabbing}
+.concepts{display:flex;justify-content:space-between;gap:12px;max-width:760px;margin:2px auto 0}
+.concept{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(1.15rem,4.5vw,1.7rem);max-width:46%}
+.concept.right{text-align:right}.concept .dir{display:block;font-family:"Noto Sans TC",sans-serif;
+font-size:.78rem;color:var(--muted);font-weight:700;letter-spacing:.2em}
+.clue-box{text-align:center;background:var(--soft);border:1.5px dashed var(--accent);border-radius:14px;
+padding:13px;margin:12px auto 0;max-width:760px}
+.clue-box .clue{font-family:"Noto Serif TC",serif;font-size:1.65rem;font-weight:900;letter-spacing:.08em}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--coral)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;
+padding:8px 15px;font-weight:700;min-height:42px}.chip:hover{border-color:var(--accent)}
+.chat-log{max-height:240px;overflow:auto;line-height:1.6}
+.chat-msg{padding:6px 0;border-bottom:1px dashed var(--line)}
+.chat-msg b{color:var(--accent-d)}.chat-empty{color:var(--muted);padding:8px 0}
+.chat-form{display:flex;gap:8px;margin-top:10px}.chat-form input{flex:1}
+.log{line-height:1.7;font-size:.94rem;max-height:250px;overflow:auto}
+.log div{padding:3px 0;border-bottom:1px dashed var(--line)}.log div:last-child{border-bottom:0}
+.winner-banner{text-align:center;background:var(--soft)}
+.winner-banner .big{font-family:"Noto Serif TC",serif;font-size:1.65rem;font-weight:900;line-height:1.4}
+.lr-btns{display:flex;gap:12px}.lr-btns .btn{flex:1;min-height:60px;font-size:1.15rem}
+.confirm-overlay{position:fixed;inset:0;z-index:200;background:rgba(10,14,40,.62);display:flex;
+align-items:center;justify-content:center;padding:18px;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.confirm-overlay[hidden]{display:none!important}
+.confirm-box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;
+box-shadow:var(--shadow);padding:22px;max-width:440px;width:100%}
+.confirm-box h2{font-size:1.3rem;margin-bottom:10px}
+.confirm-box p{line-height:1.7;margin:0 0 18px;color:var(--muted)}
+.confirm-actions{display:flex;gap:10px;flex-wrap:wrap}.confirm-actions .btn{flex:1 1 140px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="confirm-overlay" id="confirmOverlay" hidden>
+  <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">確定嗎？</h2><p id="confirmText"></p>
+    <div class="confirm-actions">
+      <button type="button" class="btn" onclick="uiConfirmCancel()">取消，留在對局</button>
+      <button type="button" class="btn danger" id="confirmOk" onclick="uiConfirmOk()">確定</button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+var CARDS=[
+["冷","熱","冰山","涼麵","溫水","熱湯","岩漿"],["慢","快","蝸牛","散步","腳踏車","計程車","高鐵"],
+["小","大","螞蟻","貓咪","人類","大象","藍鯨"],["輕","重","羽毛","蘋果","書包","冰箱","卡車"],
+["安靜","吵鬧","圖書館","耳語","交談","市場","搖滾演唱會"],["便宜","昂貴","橡皮擦","便當","手機","汽車","豪宅"],
+["簡單","困難","數到十","拼圖","下棋","微積分","登月"],["安全","危險","棉被","騎腳踏車","攀岩","跳傘","徒手攀岩"],
+["無聊","有趣","說明書","等公車","電影","雲霄飛車","環遊世界"],["弱","強","紙飛機","小狗","成年人","舉重選手","颱風"],
+["軟","硬","棉花糖","枕頭","木頭","石頭","鑽石"],["濕","乾","海洋","雨傘","濕毛巾","沙灘","沙漠"],
+["黑暗","明亮","洞穴深處","黃昏","客廳燈","正午","太陽表面"],["苦","甜","黑咖啡","無糖茶","蘋果","蜂蜜","糖漿"],
+["淡","鹹","白開水","清粥","味噌湯","泡麵調味包","海水"],["新鮮","腐敗","剛摘蘋果","牛奶","隔夜飯","餿水","垃圾場"],
+["乾淨","骯髒","無菌室","剛洗的衣服","書桌","泥巴鞋","臭水溝"],["年輕","年老","嬰兒","大學生","中年人","爺爺","百歲人瑞"],
+["短","長","一秒","一堂課","一天","一年","一世紀"],["窄","寬","小巷","馬路","河流","海峽","太平洋"],
+["低","高","地下室","一樓","十樓","山頂","飛機巡航高度"],["近","遠","隔壁房間","同一條街","隔壁城市","出國","月球"],
+["容易找到","難找到","空氣","水","進口食品","絕版漫畫","外星人"],["常見","稀有","白飯","麻雀","黑天鵝","四葉草","獨角獸"],
+["自然","人工","森林","公園","農場","塑膠花","機器人"],["古老","現代","化石","古廟","蒸汽火車","智慧型手機","人工智慧"],
+["正式","休閒","國宴","西裝","上班服","T恤","睡衣"],["嚴肅","搞笑","葬禮","法庭","新聞主播","脫口秀","小丑表演"],
+["害羞","外向","躲在房間","圖書館員","店員","業務員","舞台主持人"],["懶惰","勤勞","睡一整天","追劇","正常上班","晨跑","每天工作十六小時"],
+["節省","奢侈","只喝白開水","二手衣","偶爾外食","名牌包","私人飛機"],["膽小","勇敢","聽到聲音就躲","怕黑","敢坐雲霄飛車","消防員","徒手救人"],
+["溫柔","粗暴","抱嬰兒","輕聲說話","握手","推擠","摔東西"],["健康","不健康","馬拉松選手","均衡飲食","偶爾熬夜","天天炸雞","住院中"],
+["快樂","悲傷","中樂透","生日派對","平常一天","考試不及格","寵物走失"],["平靜","憤怒","冥想","泡茶","塞車","被插隊","被冤枉"],
+["自由","受限","退休旅行","週末","上班日","考試週","坐牢"],["公開","祕密","廣告","招牌","日記","密碼","國家機密",1],
+["真實","虛構","新聞事件","紀錄片","歷史小說","科幻電影","夢境",1],["實用","裝飾用","螺絲起子","雨傘","花瓶","壁畫","收藏模型"],
+["必要","可有可無","空氣","水","手機","零食","奢侈品"],["溫馴","兇猛","小白兔","寵物貓","流浪狗","狼","鯊魚"],
+["放鬆","緊張","泡溫泉","看電影","趕報告","面試","拆炸彈"],["單調","多變","白牆","制服","彩虹","萬花筒","變色龍"],
+["透明","不透明","玻璃","保鮮膜","磨砂玻璃","木板","水泥牆"],["圓","方","氣球","橘子","雞蛋","書本","魔術方塊"],
+["直","彎","尺","樹幹","河流","髮夾","迷宮"],["粗糙","光滑","砂紙","樹皮","桌面","玻璃","溜冰場冰面"],
+["脆弱","堅固","泡泡","玻璃杯","木椅","鋼筋","堡壘"],["流動","固定","瀑布","河流","泥漿","冰塊","岩石"],
+["傳統","創新","祭祖","手寫信","電子郵件","線上會議","虛擬實境"],["本地","外來","家鄉小吃","夜市","連鎖餐廳","進口食品","外星食物"],
+["鄉村","都市","稻田","小鎮","郊區","市中心","摩天大樓群"],["陸地","海洋","沙漠","草原","海灘","淺海","深海"],
+["地下","天空","礦坑","地下室","地面","屋頂","雲端"],["白天","夜晚","正午","下午","黃昏","深夜","凌晨三點"],
+["個人","團體","獨處","約會","家庭聚餐","班級活動","萬人演唱會"],["私人","公共","日記","家裡客廳","社區公園","車站","廣場"],
+["兒童","成人","奶嘴","玩具車","腳踏車","汽車","威士忌"],["業餘","專業","路邊唱歌","校隊","業餘聯賽","職業選手","世界冠軍"],
+["幸運","倒楣","中頭獎","撿到錢","平常一天","踩到狗屎","一天內手機掉兩次"],["浪漫","不浪漫","燭光晚餐","送花","一起吃飯","忘記紀念日","在加油站求婚"],
+["時尚","過時","伸展台","新款球鞋","基本款T恤","爸爸的舊夾克","恐龍裝"],["流行","冷門","熱門歌曲","新聞話題","小眾電影","冷門學術期刊","失傳語言"],
+["重要","不重要","心臟","護照","鑰匙","廣告傳單","路邊石頭"],["緊急","不緊急","火災","救護車","明天交報告","下個月計畫","十年後再說"],
+["清楚","模糊","4K影片","眼鏡擦乾淨","霧中看路","近視沒戴眼鏡","夢的記憶"],["精確","粗略","原子鐘","尺","量杯","目測","大概猜猜",1],
+["有秩序","混亂","圖書館","整理好的書桌","一般房間","塞滿雜物","垃圾山"],["規律","隨機","日出","四季","天氣","擲骰子","樂透號碼",1],
+["可預測","驚喜","鬧鐘","日曆","天氣預報","抽獎","隕石掉下來",1],["熟悉","陌生","自己家","學校","新同事","外國城市","外星球"],
+["親近","疏遠","家人","好朋友","同事","路人","從未見過的人"],["信任","懷疑","家人","老朋友","新認識的人","電話推銷","詐騙訊息",1],
+["誠實","說謊","主動認錯","實話實說","善意謊言","吹牛","詐騙"],["公平","不公平","擲硬幣","抽籤","輪流排隊","插隊","內定冠軍",1],
+["合作","競爭","合唱團","接力賽","團體報告","棋盤對弈","拳擊比賽"],["進攻","防守","全力衝刺","主動出擊","觀望","守門員","躲在堡壘裡"],
+["主動","被動","自告奮勇","主動打招呼","等人邀請","被推著走","完全不動"],["領導","跟隨","總指揮","隊長","組員","新人","影子"],
+["創造","破壞","發明新東西","畫畫","整理房間","拆玩具","爆破大樓"],["開始","結束","出生","開學","學期中","畢業","退休"],
+["成長","衰退","發芽","青少年","成熟","枯萎","化石"],["上升","下降","火箭","電梯上樓","平地","溜滑梯","自由落體"],
+["前進","後退","衝刺","走路","站著","倒退走","倒車入庫"],["開放","封閉","廣場","公園","辦公室","電梯","保險箱"],
+["寬容","嚴格","隨便都可以","笑笑帶過","有規矩","扣分很重","零容忍"],["慷慨","小氣","捐出全部獎金","請客","分食","計較一塊錢","連水都不分"],
+["謙虛","自誇","默默做事","謝謝大家","正常自我介紹","到處炫耀","自稱世界第一",1],["耐心","急躁","釣魚一整天","排隊等候","催促","狂按電梯鈕","插隊衝刺"],
+["細心","粗心","校對十遍","檢查清單","一般注意","常漏東西","忘記帶鑰匙出門"],["專注","分心","冥想","考試","讀書","邊看電視邊寫作業","一心十用"],
+["記憶好","健忘","過目不忘","背單字","一般人","常忘名字","出門忘記要幹嘛"],["有錢","貧窮","世界首富","老闆","上班族","學生","身無分文"],
+["權力大","權力小","總統","市長","里長","一般市民","嬰兒"],["有名","無名","國際巨星","網紅","學校名人","鄰居","路人甲"],
+["影響力大","影響力小","全球新聞","電視廣告","社群貼文","私下聊天","自言自語",1],["科技感","原始","人工智慧","智慧手錶","電燈","火把","石器"],
+["未來感","懷舊","飛行車","虛擬實境","智慧手機","黑膠唱片","古代書信"],["科學","迷信","實驗室","醫學","天氣預報","星座運勢","求神問卜",1],
+["理性","感性","數學證明","數據分析","直覺判斷","哭著做決定","一見鍾情",1],["邏輯","創意","程式設計","工程圖","寫小說","畫抽象畫","即興表演",1],
+["計劃","即興","婚禮流程","旅行行程表","日常安排","臨時起意","隨機亂走"],["保守","冒險","定存","買保險","股票","創業","孤注一擲",1],
+["穩定","波動","銀行定存","公務員","薪水","業績獎金","雲霄飛車股價",1],["固定","靈活","水泥柱","固定班表","彈性工時","自由接案","隨風飄的蒲公英"],
+["整齊","凌亂","閱兵隊伍","書櫃","書桌","衣櫃","爆炸後的房間"],["完整","破碎","全新拼圖","缺一角的拼圖","裂痕的杯子","碎玻璃","粉末"],
+["連續","中斷","直播馬拉松","連續劇","一集一集看","斷斷續續的訊號","完全沒訊號"],["集中","分散","雷射筆","手電筒","檯燈","路燈","滿天星光"],
+["密集","稀疏","人擠人的演唱會","市中心","郊區","草原","沙漠無人區"],["擁擠","空曠","早尖峰捷運","夜市","商場","平日公園","無人島"],
+["熱鬧","冷清","跨年晚會","夜市","商場","圖書館","深夜巷子"],["忙碌","悠閒","急診室","考試週","上班日","週末","退休生活"],
+["工作","娛樂","加班","開會","上課","看電影","打電動"],["學習","玩耍","背單字","上課","讀課外書","桌遊","遊樂園"],
+["運動","休息","馬拉松","重訓","散步","看電視","睡覺"],["吃得健康","吃垃圾食物","水煮青菜","沙拉","便當","炸雞配可樂","棉花糖當正餐"],
+["清淡","重口味","白粥","青菜湯","滷肉飯","麻辣鍋","超辣辣椒醬"],["酸","甜","檸檬","青梅","蘋果","草莓","蜂蜜"],
+["酥脆","軟爛","洋芋片","炸雞","外酥內軟","蒸蛋","豆腐腦"],["濃稠","稀薄","芋泥","濃湯","牛奶","茶","白開水"],
+["香","臭","香水","烤麵包","汗味","臭豆腐","垃圾車"],["柔和","尖銳","大提琴","吉他","小提琴","哨子","防空警報"],
+["靈活","笨重","體操選手","舞者","一般人","穿厚重盔甲","大象跳芭蕾"],["優雅","粗魯","芭蕾舞者","茶道","一般吃飯","狼吞虎嚥","摔盤子"],
+["天才","平凡","愛因斯坦","棋王","大學生","小學生","剛學走路的寶寶"],["醜","美","泥巴坑","舊拖鞋","路邊小花","夕陽","極光"],
+["好聽","難聽","交響樂","流行歌","路人哼歌","指甲刮黑板","施工鑽牆聲"],["建設","拆除","蓋房子","裝修","搬家具","拆帳篷","推倒骨牌"],
+["天真","世故","幼稚園小朋友","國中生","大學生","業務員","老江湖",1],["直接","委婉","有話直說","當面拒絕","暗示一下","繞圈子說話","完全不說出口",1]
+];
+var BOT_NAMES=["阿波","小頻","共感君","左腦妹","右腦哥","小轉盤","阿猜","靈靈","波波","頻頻","小針","大腦哥"];
+var TEAM_NAMES=["左腦隊","右腦隊"];
+var TEAM_COLORS=["#3949ab","#e64a35"];
+var PEER_PREFIX="xin-ling-gong-gan-";
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
+  var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function segOf(target){return target<20?0:target<40?1:target<60?2:target<80?3:4;}
+var SEG_CENTERS=[10,30,50,70,90];
+function zoneScore(dist){return dist<=3?4:dist<=9?3:dist<=15?2:0;}
+
+var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
+  view:null,error:"",joining:false,solo:false,
+  home:{count:6,mode:"versus",advanced:true},
+  ui:{needle:null,dragging:false,lastSend:0}};
+var host=null, botTimer=null, countdownTimer=null, botToken=0;
+function log(G,msg){G.log.unshift(msg);if(G.log.length>80)G.log.length=80;}
+function playerById(G,id){for(var i=0;i<G.players.length;i++)if(G.players[i].seatId===id)return G.players[i];return null;}
+function humans(G){return G.players.filter(function(p){return !p.isBot;});}
+function humanSlots(G){return G.settings.playerCount-G.settings.botCount;}
+function botLike(p){return p&&(p.isBot||!p.connected);}
+function teamMembers(G,t){return G.players.filter(function(p){return p.team===t;});}
+function newHostState(settings){
+  return {phase:"lobby",step:"settings",settings:settings,players:[],scores:[0,1],coopScore:0,
+    cardsLeft:7,round:0,activeTeam:0,psychicSeatId:null,cardIdx:null,target:null,clue:"",
+    needle:50,lrChoice:null,lastResult:null,winners:null,rating:"",countdown:null,log:[],chat:[],
+    psychicPtr:{0:0,1:0},coopPtr:0,deck:[],deckPos:0,redrawUsed:false,sd:null,botChatKey:"",gen:0};
+}
+function makePlayer(seatId,name,isBot,team){
+  return {seatId:seatId,name:name,isBot:!!isBot,connected:!isBot,ready:!!isBot,team:team||0};
+}
+function normalizeSettings(s){
+  s.playerCount=clamp(Math.round(s.playerCount)||6,2,12);
+  if(s.mode==="coop")s.playerCount=clamp(s.playerCount,2,5);
+  else s.playerCount=clamp(s.playerCount,4,12);
+  s.botCount=clamp(Math.round(s.botCount)||0,0,s.playerCount-1);
+  s.advanced=!!s.advanced;return s;
+}
+function hostCreateRoom(name,settings,solo){
+  client.mode="host";client.myName=name;client.error="";client.solo=!!solo;
+  host=newHostState(normalizeSettings(settings));
+  host.players.push(makePlayer("s1",name,false,0));
+  client.mySeatId="s1";log(host,name+" 建立了房間。");
+  if(solo){client.code="單人";startGame();}
+  else{tryOpenPeer(0);render();}
+}
+function tryOpenPeer(attempt){
+  if(typeof Peer==="undefined"){client.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
+  var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",code="";
+  for(var i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+  client.code=code;
+  var peer=new Peer(PEER_PREFIX+code.toLowerCase());client.peer=peer;
+  peer.on("open",function(){render();});
+  peer.on("connection",function(conn){hostOnConnection(conn);});
+  peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
+  peer.on("error",function(err){
+    if(err&&err.type==="unavailable-id"&&attempt<6){try{peer.destroy();}catch(e){}tryOpenPeer(attempt+1);}
+    else if(client.mode==="host"){client.error="房間連線發生問題（"+(err&&err.type||"未知")+"），請重新整理後再試。";render();}
+  });
+}
+function hostOnConnection(conn){
+  conn.on("data",function(data){
+    if(!data||!host)return;
+    if(data.t==="join")hostHandleJoin(conn,data);
+    else if(data.t==="act"&&conn._seatId)hostHandleAction(conn._seatId,data.action||{});
+  });
+  conn.on("close",function(){if(conn._seatId)hostHandleDisconnect(conn._seatId,conn);});
+  conn.on("error",function(){if(conn._seatId)hostHandleDisconnect(conn._seatId,conn);});
+}
+function hostHandleJoin(conn,data){
+  var G=host,name=String(data.name||"").trim().slice(0,12)||"玩家",existing=null;
+  G.players.forEach(function(p){if(!p.isBot&&!p.connected&&p.name===name)existing=p;});
+  if(existing){
+    existing.connected=true;conn._seatId=existing.seatId;client.conns[existing.seatId]=conn;
+    log(G,name+" 重新連線。");broadcast();scheduleBots();return;
+  }
+  if(G.phase!=="lobby"){conn.send({t:"reject",msg:"對局已經開始，無法加入。請等下一局或請房主中止對局。"});return;}
+  if(humans(G).length>=humanSlots(G)){conn.send({t:"reject",msg:"房間真人座位已滿（房主設定 "+humanSlots(G)+" 位真人）。"});return;}
+  var seatId="s"+(G.players.length+1)+"-"+Math.floor(Math.random()*9999);
+  var team=G.settings.mode==="coop"?0:(teamMembers(G,0).length<=teamMembers(G,1).length?0:1);
+  var p=makePlayer(seatId,name,false,team);G.players.push(p);
+  conn._seatId=seatId;client.conns[seatId]=conn;
+  log(G,name+" 加入了房間。");cancelCountdown();broadcast();
+}
+function hostHandleDisconnect(seatId,conn){
+  if(!host)return;var p=playerById(host,seatId);if(!p)return;
+  if(client.conns[seatId]&&client.conns[seatId]!==conn)return;
+  delete client.conns[seatId];p.connected=false;
+  log(host,p.name+" 斷線，由機器人暫時託管。");
+  if(host.phase==="lobby")cancelCountdown();
+  broadcast();scheduleBots();
+}
+function viewFor(seatId){
+  var G=host,me=playerById(G,seatId);
+  var showTarget=(G.phase==="reveal"||G.phase==="over")||
+    (G.phase==="clue"&&seatId===G.psychicSeatId);
+  return {phase:G.phase,step:G.step,settings:G.settings,players:G.players,scores:G.scores,
+    coopScore:G.coopScore,cardsLeft:G.cardsLeft,round:G.round,activeTeam:G.activeTeam,
+    psychicSeatId:G.psychicSeatId,cardIdx:G.cardIdx,target:showTarget?G.target:null,
+    clue:G.clue,needle:G.needle,lrChoice:G.lrChoice,lastResult:G.lastResult,
+    winners:G.winners,rating:G.rating,countdown:G.countdown,log:G.log,sd:G.sd,
+    redrawUsed:G.redrawUsed,mySeatId:seatId,
+    chat:G.chat.filter(function(m){return !me||m.team===me.team;})};
+}
+function broadcast(){
+  if(!host)return;
+  client.view=viewFor(client.mySeatId);
+  Object.keys(client.conns).forEach(function(seatId){
+    try{client.conns[seatId].send({t:"state",view:viewFor(seatId)});}catch(e){}
+  });
+  render();
+}
+function teamsValid(G){
+  if(G.settings.mode==="coop")return true;
+  /* 含機器人補位後每隊至少 2 人：先算真人分布，機器人可補弱隊 */
+  var h0=humans(G).filter(function(p){return p.team===0;}).length;
+  var h1=humans(G).length-h0,b=G.settings.botCount;
+  return h0+b>=2&&h1+b>=2&&h0<=G.settings.playerCount-2&&h1<=G.settings.playerCount-2;
+}
+function resetReady(G){G.players.forEach(function(p){if(!p.isBot)p.ready=false;});cancelCountdown();}
+function cancelCountdown(){
+  if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}
+  if(host)host.countdown=null;
+}
+function maybeCountdown(){
+  var G=host;if(!G||G.phase!=="lobby"||G.step!=="ready")return;
+  var hs=humans(G);
+  var ok=hs.length>=humanSlots(G)&&hs.every(function(p){return p.ready&&p.connected;})&&teamsValid(G);
+  if(ok&&!countdownTimer){
+    G.countdown=3;broadcast();
+    countdownTimer=setInterval(function(){
+      if(!host||host.phase!=="lobby"){cancelCountdown();return;}
+      host.countdown--;
+      if(host.countdown<=0){cancelCountdown();startGame();}
+      else broadcast();
+    },1000);
+  }else if(!ok&&countdownTimer){cancelCountdown();broadcast();}
+}
+function startGame(){
+  var G=host;cancelCountdown();
+  /* 移除舊機器人後依設定補位 */
+  G.players=G.players.filter(function(p){return !p.isBot;});
+  var usedNames={};G.players.forEach(function(p){usedNames[p.name]=true;});
+  var names=BOT_NAMES.filter(function(n){return !usedNames[n];});
+  for(var i=0;i<G.settings.botCount;i++){
+    var team=0;
+    if(G.settings.mode!=="coop")
+      team=teamMembers(G,0).length<=teamMembers(G,1).length?0:1;
+    G.players.push(makePlayer("bot"+(i+1),names[i%BOT_NAMES.length]||("機器人"+(i+1)),true,team));
+  }
+  G.scores=[0,1];G.coopScore=0;G.cardsLeft=7;G.round=0;G.activeTeam=0;G.sd=null;
+  G.psychicPtr={0:0,1:0};G.coopPtr=0;G.winners=null;G.rating="";G.chat=[];
+  var idx=[];CARDS.forEach(function(c,i){if(G.settings.advanced||!c[7])idx.push(i);});
+  G.deck=shuffle(idx);G.deckPos=0;
+  log(G,"對局開始！"+(G.settings.mode==="coop"?"合作模式：7 張卡，命中中央補 1 張。":
+    "左腦隊先攻 0 分，右腦隊 1 分，先到 10 分獲勝。"));
+  nextTurn(0);
+}
+function drawCard(){
+  var G=host;
+  if(G.deckPos>=G.deck.length){G.deck=shuffle(G.deck.slice());G.deckPos=0;}
+  return G.deck[G.deckPos++];
+}
+function pickPsychic(team){
+  var G=host,members=G.settings.mode==="coop"?G.players:teamMembers(G,team);
+  if(!members.length)return null;
+  var ptr=G.settings.mode==="coop"?G.coopPtr:G.psychicPtr[team];
+  var p=members[ptr%members.length];
+  if(G.settings.mode==="coop")G.coopPtr=ptr+1;else G.psychicPtr[team]=ptr+1;
+  return p;
+}
+function nextTurn(team){
+  var G=host;G.activeTeam=team;G.round++;
+  var psychic=pickPsychic(team);G.psychicSeatId=psychic?psychic.seatId:null;
+  G.cardIdx=drawCard();G.target=Math.round((4+Math.random()*92)*10)/10;
+  G.clue="";G.needle=50;G.lrChoice=null;G.lastResult=null;G.redrawUsed=false;G.chat=[];G.botChatKey="";
+  if(G.settings.mode==="coop")G.cardsLeft--;
+  G.phase="clue";
+  log(G,"第 "+G.round+" 回合："+(G.settings.mode==="coop"?"全體合作":TEAM_NAMES[team])+
+    "，出題者 "+(psychic?psychic.name:"？")+"。");
+  broadcast();scheduleBots();
+}
+function inferCluePos(G){
+  var card=CARDS[G.cardIdx],clue=G.clue;
+  for(var s=0;s<5;s++)if(clue===card[2+s])return SEG_CENTERS[s];
+  if(clue&&card[0]&&clue.indexOf(card[0])>=0)return 18;
+  if(clue&&card[1]&&clue.indexOf(card[1])>=0)return 82;
+  return null;
+}
+function botClue(G){
+  var card=CARDS[G.cardIdx];
+  return card[2+segOf(G.target)];
+}
+function scheduleBots(){
+  var G=host;if(!G)return;
+  var token=++botToken;
+  if(botTimer){clearTimeout(botTimer);botTimer=null;}
+  function later(ms,fn){botTimer=setTimeout(function(){if(token===botToken&&host===G)fn();},ms);}
+  var psychic=playerById(G,G.psychicSeatId);
+  if(G.phase==="clue"&&botLike(psychic)){
+    later(1500,function(){submitClue(G.psychicSeatId,botClue(G));});
+  }else if(G.phase==="guess"){
+    var guessers=(G.settings.mode==="coop"?G.players:teamMembers(G,G.activeTeam))
+      .filter(function(p){return p.seatId!==G.psychicSeatId;});
+    var humanGuesser=guessers.some(function(p){return !botLike(p);});
+    if(!humanGuesser&&guessers.length){
+      later(1600,function(){
+        var base=inferCluePos(G);
+        var pos=base==null?20+Math.random()*60:base+(Math.random()*16-8);
+        G.needle=Math.round(clamp(pos,0,100)*10)/10;broadcast();
+        later(1100,function(){confirmGuess(guessers[0].seatId);});
+      });
+    }else if(humanGuesser){
+      maybeBotChat(G,guessers,G.activeTeam,"guess");
+    }
+  }else if(G.phase==="leftright"){
+    var opp=teamMembers(G,1-G.activeTeam);
+    var humanOpp=opp.some(function(p){return !botLike(p);});
+    if(!humanOpp&&opp.length){
+      later(1500,function(){
+        var base=inferCluePos(G),choice;
+        if(base!=null&&Math.abs(base-G.needle)>4)choice=base<G.needle?"left":"right";
+        else choice=(G.needle<50?(Math.random()<0.65?"right":"left"):
+          (Math.random()<0.65?"left":"right"));
+        submitLR(opp[0].seatId,choice);
+      });
+    }else if(humanOpp){
+      maybeBotChat(G,opp,1-G.activeTeam,"lr");
+    }
+  }else if(G.phase==="reveal"){
+    later(9000,function(){advanceAfterReveal();});
+  }
+}
+function maybeBotChat(G,members,team,kind){
+  var key=G.round+"-"+kind;
+  if(G.botChatKey===key)return;G.botChatKey=key;
+  var bots=members.filter(function(p){return botLike(p);});
+  if(!bots.length)return;
+  var base=inferCluePos(G),text;
+  if(kind==="guess"){
+    if(base==null)text="這個線索我還在想，你們覺得偏哪邊？";
+    else if(base<35)text="我覺得滿偏左的，往左一點。";
+    else if(base>65)text="我覺得滿偏右的，往右一點。";
+    else text="感覺在中間附近，別偏太遠。";
+  }else{
+    if(base==null)text="目標應該在指針哪一邊？大家想想。";
+    else text="我猜目標在指針"+(base<G.needle?"左":"右")+"邊。";
+  }
+  setTimeout(function(){
+    if(!host||host!==G||G.phase===(kind==="guess"?"guess":"leftright")===false)return;
+    G.chat.push({team:team,name:bots[0].name,text:text});broadcast();
+  },1200);
+}
+function submitClue(seatId,text){
+  var G=host;if(G.phase!=="clue"||seatId!==G.psychicSeatId)return false;
+  text=String(text||"").trim().slice(0,20);
+  if(!text)return false;
+  if(/^[0-9０-９.．%％\s]+$/.test(text))return false;
+  G.clue=text;G.phase="guess";
+  var p=playerById(G,seatId);
+  log(G,(p?p.name:"出題者")+" 的線索：「"+text+"」");
+  broadcast();scheduleBots();return true;
+}
+function confirmGuess(seatId){
+  var G=host;if(G.phase!=="guess")return;
+  var p=playerById(G,seatId);if(!p||seatId===G.psychicSeatId)return;
+  if(G.settings.mode!=="coop"&&p.team!==G.activeTeam)return;
+  log(G,p.name+" 鎖定了指針位置。");
+  if(G.settings.mode==="coop"){reveal();}
+  else{G.phase="leftright";broadcast();scheduleBots();}
+}
+function submitLR(seatId,choice){
+  var G=host;if(G.phase!=="leftright")return;
+  var p=playerById(G,seatId);if(!p||p.team===G.activeTeam)return;
+  if(choice!=="left"&&choice!=="right")return;
+  G.lrChoice=choice;
+  log(G,TEAM_NAMES[p.team]+" 猜目標在指針"+(choice==="left"?"左":"右")+"邊（"+p.name+" 確認）。");
+  reveal();
+}
+function reveal(){
+  var G=host,dist=Math.abs(G.needle-G.target),pts=zoneScore(dist);
+  var lrPts=0,lrCorrect=false;
+  if(G.settings.mode==="coop"){
+    if(pts===4){pts=3;G.cardsLeft++;lrCorrect=true;}
+    G.coopScore+=pts;
+    G.lastResult={pts:pts,lrPts:0,dist:Math.round(dist*10)/10,extra:lrCorrect};
+    log(G,"揭曉！距離 "+G.lastResult.dist+"，得 "+pts+" 分"+
+      (lrCorrect?"，命中中央補 1 張卡！":"。")+"目前總分 "+G.coopScore+"。");
+  }else{
+    var actual=G.target<G.needle?"left":(G.target>G.needle?"right":null);
+    lrCorrect=actual!==null&&G.lrChoice===actual;
+    if(lrCorrect&&pts<4)lrPts=1;
+    G.scores[G.activeTeam]+=pts;
+    G.scores[1-G.activeTeam]+=lrPts;
+    if(G.sd)G.sd.scores[G.activeTeam]+=pts+0,G.sd.lrGiven=G.sd.lrGiven||{},
+      G.sd.scores[1-G.activeTeam]+=lrPts;
+    G.lastResult={pts:pts,lrPts:lrPts,dist:Math.round(dist*10)/10,lrCorrect:lrCorrect,
+      lrBlocked:lrCorrect&&pts===4};
+    log(G,"揭曉！"+TEAM_NAMES[G.activeTeam]+" 得 "+pts+" 分"+
+      (lrPts?"，"+TEAM_NAMES[1-G.activeTeam]+" 左右猜對得 1 分":"")+
+      (G.lastResult.lrBlocked?"（命中 4 分，對手左右猜對也不得分）":"")+
+      "。比分 "+G.scores[0]+"："+G.scores[1]+"。");
+  }
+  G.phase="reveal";broadcast();scheduleBots();
+}
+function coopRating(score){
+  if(score>=25)return "最高評級：心靈完全同步！";
+  if(score>=22)return "驚人的默契，幾乎讀心成功。";
+  if(score>=19)return "非常有默契的一隊。";
+  if(score>=16)return "獲勝！你們真的懂彼此。";
+  if(score>=13)return "差一點就獲勝，再接再厲。";
+  if(score>=10)return "有默契的雛形了。";
+  if(score>=7)return "還在磨合中。";
+  if(score>=4)return "頻率還沒對上。";
+  return "完全不同頻，換個出題方式試試。";
+}
+function advanceAfterReveal(){
+  var G=host;if(!G||G.phase!=="reveal")return;
+  botToken++;if(botTimer){clearTimeout(botTimer);botTimer=null;}
+  if(G.settings.mode==="coop"){
+    if(G.cardsLeft<=0){
+      G.phase="over";G.rating=coopRating(G.coopScore);
+      log(G,"卡用完了！總分 "+G.coopScore+"。"+G.rating);
+      broadcast();return;
+    }
+    nextTurn(0);return;
+  }
+  var pts=G.lastResult?G.lastResult.pts:0;
+  if(G.sd){
+    if(G.sd.queue.length){nextTurn(G.sd.queue.shift());return;}
+    if(G.sd.scores[0]===G.sd.scores[1]){
+      G.sd={scores:[0,0],queue:[1-G.activeTeam]};
+      log(G,"驟死回合平手，再各來一回合！");
+      nextTurn(G.activeTeam);return;
+    }
+    G.winners=[G.sd.scores[0]>G.sd.scores[1]?0:1];G.phase="over";
+    log(G,TEAM_NAMES[G.winners[0]]+" 在驟死回合獲勝！");
+    broadcast();return;
+  }
+  if((G.scores[0]>=10||G.scores[1]>=10)){
+    if(G.scores[0]===G.scores[1]){
+      G.sd={scores:[0,0],queue:[G.activeTeam]};
+      log(G,"平手達 10 分，進入驟死回合：兩隊各一回合比得分！");
+      nextTurn(1-G.activeTeam);return;
+    }
+    G.winners=[G.scores[0]>G.scores[1]?0:1];G.phase="over";
+    log(G,TEAM_NAMES[G.winners[0]]+" 獲勝！最終比分 "+G.scores[0]+"："+G.scores[1]+"。");
+    broadcast();return;
+  }
+  if(pts===4&&G.scores[G.activeTeam]<G.scores[1-G.activeTeam]){
+    log(G,TEAM_NAMES[G.activeTeam]+" 命中 4 分但仍落後，追分規則：立即再一回合！");
+    nextTurn(G.activeTeam);return;
+  }
+  nextTurn(1-G.activeTeam);
+}
+function backToLobby(){
+  var G=host;botToken++;if(botTimer){clearTimeout(botTimer);botTimer=null;}
+  cancelCountdown();
+  G.players=G.players.filter(function(p){return !p.isBot;});
+  G.phase="lobby";G.step="settings";G.scores=[0,1];G.coopScore=0;G.round=0;
+  G.psychicSeatId=null;G.cardIdx=null;G.target=null;G.clue="";G.winners=null;G.sd=null;G.chat=[];
+  G.players.forEach(function(p){p.ready=false;});
+  log(G,"回到準備室。");broadcast();
+}
+function hostHandleAction(seatId,a){
+  var G=host,p=playerById(G,seatId);if(!p)return;
+  var isHost=seatId==="s1";
+  switch(a.type){
+    case "settings":
+      if(!isHost||G.phase!=="lobby")return;
+      G.settings=normalizeSettings(Object.assign({},G.settings,a.settings||{}));
+      if(G.settings.mode==="coop")G.players.forEach(function(q){q.team=0;});
+      resetReady(G);broadcast();break;
+    case "step":
+      if(!isHost||G.phase!=="lobby")return;
+      G.step=a.step==="ready"?"ready":"settings";resetReady(G);broadcast();maybeCountdown();break;
+    case "ready":
+      if(G.phase!=="lobby")return;
+      p.ready=!!a.ready;broadcast();maybeCountdown();break;
+    case "team":
+      if(!isHost||G.phase!=="lobby"||G.settings.mode==="coop")return;
+      var q=playerById(G,a.seatId);if(q&&!q.isBot){q.team=q.team===0?1:0;resetReady(G);broadcast();}
+      break;
+    case "balance":
+      if(!isHost||G.phase!=="lobby")return;
+      humans(G).forEach(function(q,i){q.team=G.settings.mode==="coop"?0:i%2;});
+      resetReady(G);broadcast();break;
+    case "clue":submitClue(seatId,a.text);break;
+    case "redraw":
+      if(G.phase==="clue"&&seatId===G.psychicSeatId&&!G.redrawUsed){
+        G.redrawUsed=true;G.cardIdx=drawCard();
+        log(G,p.name+" 換了一張題目卡。");broadcast();
+      }break;
+    case "needle":
+      if(G.phase==="guess"&&seatId!==G.psychicSeatId&&
+        (G.settings.mode==="coop"||p.team===G.activeTeam)){
+        G.needle=clamp(Math.round((+a.value||0)*10)/10,0,100);broadcast();
+      }break;
+    case "confirmGuess":confirmGuess(seatId);break;
+    case "lr":submitLR(seatId,a.choice);break;
+    case "next":if(G.phase==="reveal")advanceAfterReveal();break;
+    case "chat":{
+      var text=String(a.text||"").trim().slice(0,120);if(!text)break;
+      var canGuess=G.phase==="guess"&&seatId!==G.psychicSeatId&&
+        (G.settings.mode==="coop"||p.team===G.activeTeam);
+      var canLR=G.phase==="leftright"&&p.team!==G.activeTeam;
+      if(canGuess||canLR){G.chat.push({team:p.team,name:p.name,text:text});
+        if(G.chat.length>60)G.chat.shift();broadcast();}
+      break;}
+    case "abort":if(isHost)backToLobby();break;
+    case "leave":
+      if(G.phase==="lobby"){
+        G.players=G.players.filter(function(q){return q.seatId!==seatId;});
+        delete client.conns[seatId];log(G,p.name+" 離開了房間。");
+        cancelCountdown();broadcast();
+      }else{p.connected=false;log(G,p.name+" 離開對局，由機器人託管。");
+        broadcast();scheduleBots();}
+      break;
+  }
+}
+function sendAction(a){
+  if(client.mode==="host"){hostHandleAction(client.mySeatId,a);}
+  else if(client.hostConn){try{client.hostConn.send({t:"act",action:a});}catch(e){}}
+}
+
+function joinRoom(name,code){
+  if(typeof Peer==="undefined"){client.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
+  client.mode="guest";client.myName=name;client.code=code;client.error="";client.joining=true;render();
+  var peer=new Peer();client.peer=peer;
+  var settled=false;
+  peer.on("open",function(){
+    var conn=peer.connect(PEER_PREFIX+code.toLowerCase(),{reliable:true});
+    client.hostConn=conn;
+    conn.on("open",function(){conn.send({t:"join",name:name});});
+    conn.on("data",function(data){
+      if(!data)return;
+      if(data.t==="state"){settled=true;client.joining=false;client.view=data.view;
+        client.mySeatId=data.view.mySeatId;client.error="";render();}
+      else if(data.t==="reject"){client.error=data.msg;leaveToHome(true);render();}
+    });
+    conn.on("close",function(){
+      if(client.mode==="guest"){client.error="與房主的連線中斷。房主需保持頁面開啟；可用相同名字與房間碼重新加入。";
+        leaveToHome(true);render();}
+    });
+    setTimeout(function(){
+      if(!settled&&client.mode==="guest"&&client.joining){
+        client.error="找不到房間 "+code+"，請確認房間碼與房主頁面是否開啟。";
+        leaveToHome(true);render();}
+    },12000);
+  });
+  peer.on("error",function(err){
+    if(client.mode==="guest"){
+      client.error=(err&&err.type==="peer-unavailable")?
+        "找不到房間 "+code+"，請確認房間碼。":"連線發生問題（"+(err&&err.type||"未知")+"），請再試一次。";
+      leaveToHome(true);render();}
+  });
+}
+function leaveToHome(keepError){
+  if(client.peer){try{client.peer.destroy();}catch(e){}}
+  client.mode=null;client.peer=null;client.hostConn=null;client.conns={};
+  client.view=null;client.mySeatId=null;client.joining=false;client.solo=false;host=null;
+  botToken++;if(botTimer){clearTimeout(botTimer);botTimer=null;}cancelCountdown();
+  if(!keepError)client.error="";
+}
+var confirmCb=null;
+function uiConfirm(title,text,okLabel,cb){
+  document.getElementById("confirmTitle").textContent=title;
+  document.getElementById("confirmText").textContent=text;
+  document.getElementById("confirmOk").textContent=okLabel;
+  document.getElementById("confirmOverlay").hidden=false;confirmCb=cb;
+}
+function uiConfirmCancel(){document.getElementById("confirmOverlay").hidden=true;confirmCb=null;}
+function uiConfirmOk(){document.getElementById("confirmOverlay").hidden=true;
+  var cb=confirmCb;confirmCb=null;if(cb)cb();}
+function askLeave(){
+  var v=client.view,isHost=client.mode==="host";
+  if(client.solo){uiConfirm("離開單人測試？","目前對局將結束，回到首頁。","確定離開",function(){leaveToHome();render();});return;}
+  if(isHost&&v&&v.phase!=="lobby"){
+    uiConfirm("中止對局？","你是房主，中止後全員回到準備室，可重新設定再開局。","中止對局",
+      function(){sendAction({type:"abort"});});return;}
+  uiConfirm("離開房間？",isHost?"你是房主，離開後房間將關閉，其他玩家會斷線。":
+    "離開後可用相同名字與房間碼重新加入（對局中由機器人託管）。","確定離開",function(){
+      if(!isHost)sendAction({type:"leave"});
+      setTimeout(function(){leaveToHome();render();},isHost?0:150);});
+}
+function bannerHTML(){
+  return '<div class="banner"><h1>心靈共感</h1>'+
+  '<p>兩隊對抗的讀心遊戲：出題者祕密看見目標區，只給一個簡潔線索，隊友轉動指針猜位置；'+
+  '對手再猜目標在指針左邊還是右邊。先到 10 分的隊伍獲勝，也有 2～5 人合作模式。</p>'+
+  '<svg class="wave" viewBox="0 0 800 44" preserveAspectRatio="none" aria-hidden="true">'+
+  '<path d="M0 22 Q 50 2 100 22 T 200 22 T 300 22 T 400 22 T 500 22 T 600 22 T 700 22 T 800 22" '+
+  'fill="none" stroke="#ffd54f" stroke-width="3" opacity=".9"/>'+
+  '<path d="M0 30 Q 50 12 100 30 T 200 30 T 300 30 T 400 30 T 500 30 T 600 30 T 700 30 T 800 30" '+
+  'fill="none" stroke="#80deea" stroke-width="2.5" opacity=".7"/></svg></div>';
+}
+function rulesHTML(){
+  return '<details class="rules"><summary>遊戲規則</summary><ul>'+
+  '<li><b>人數與模式：</b>對抗模式 4～12 人分左腦隊／右腦隊；合作模式 2～5 人全體一隊。'+
+  '（原版標示 2～12 人，2～3 人以合作模式遊玩。）</li>'+
+  '<li><b>設置：</b>兩隊人數大致相等，先手隊 0 分、後手隊 1 分。</li>'+
+  '<li><b>出題：</b>出題隊輪一位出題者（不可連續同一人），抽題目卡公開兩端對立概念；'+
+  '系統隨機決定目標區，只有出題者祕密看得到。出題者輸入一個簡潔線索（建議 5 字內；'+
+  '不要用程度修飾詞、不要用卡上的詞或同義詞、不要用數字標位置），送出後不可再發言或操作猜測。'+
+  '出題者每回合可換一張卡一次。</li>'+
+  '<li><b>猜測：</b>同隊隊員在隊內討論區討論，拖動指針決定位置，任一隊員按確認鎖定（確認前可調整）。</li>'+
+  '<li><b>左右猜測：</b>對手隊猜目標中心在指針左邊或右邊，任一對手隊員確認。</li>'+
+  '<li><b>計分：</b>揭曉目標區，由中心向外 4-3-2 分，指針落區得分、區外 0 分、壓線取高分；'+
+  '對手左右猜對得 1 分，但出題隊命中 4 分時對手不得分。</li>'+
+  '<li><b>追分：</b>出題隊得 4 分且總分仍落後，立即再一回合（換出題者），可連續觸發；否則換隊出題。</li>'+
+  '<li><b>勝利：</b>任一隊達 10 分結束、高分者勝；平手則兩隊各一驟死回合比該回合得分（含左右猜測），再平重複。</li>'+
+  '<li><b>合作模式：</b>隨機 7 張卡，卡用完結束；中央區只計 3 分，命中中央補 1 張卡；無左右猜測。'+
+  '結束依總分評級，16～18 分獲勝，25 分以上最高評級。</li>'+
+  '<li><b>目標區寬度：</b>原版未公開，本版採 4 分區約光譜 6%、3 分區兩側各約 6%、2 分區兩側各約 6%。</li>'+
+  '<li><b>連線：</b>房主裝置主持對局，對局期間請保持頁面開啟。斷線玩家由機器人託管，'+
+  '用相同名字與房間碼可重新加入。目標位置只會傳給出題者。</li></ul></details>';
+}
+function segHTML(name,options,current){
+  return '<div class="seg" role="group">'+options.map(function(o){
+    return '<button type="button" class="'+(String(o[0])===String(current)?"on":"")+
+      '" onclick="homeSet(\''+name+'\',\''+o[0]+'\')">'+esc(o[1])+'</button>';
+  }).join("")+'</div>';
+}
+function homeSet(key,val){
+  if(key==="count")client.home.count=+val;
+  else if(key==="mode")client.home.mode=val;
+  else if(key==="advanced")client.home.advanced=val==="1";
+  if(client.home.mode==="coop")client.home.count=clamp(client.home.count,2,5);
+  else client.home.count=clamp(client.home.count,4,12);
+  render();
+}
+function renderHome(){
+  var h=client.home;
+  var counts=[];for(var i=2;i<=12;i++)counts.push([i,i+" 人"]);
+  var html=bannerHTML();
+  if(client.error)html+='<div class="err">'+esc(client.error)+'</div>';
+  if(client.joining)html+='<div class="notice">正在加入房間 '+esc(client.code)+' …</div>';
+  html+='<div class="home-grid">'+
+  '<section class="card"><h2>建立房間</h2>'+
+  '<label class="fld" for="hostName">你的名字</label>'+
+  '<input type="text" id="hostName" maxlength="12" placeholder="例如：阿明" value="'+esc(client.myName)+'">'+
+  '<button type="button" class="btn primary home-btn" onclick="uiCreate()">建立房間</button>'+
+  '<p class="note">建立後在準備室設定人數、機器人、模式與進階卡，再把房間碼給朋友加入，不用註冊帳號。'+
+  '房主對局期間要保持頁面開啟。</p></section>'+
+  '<section class="card"><h2>加入房間</h2>'+
+  '<label class="fld" for="joinName">你的名字</label>'+
+  '<input type="text" id="joinName" maxlength="12" placeholder="例如：小華" value="'+esc(client.myName)+'">'+
+  '<label class="fld" for="joinCode">房間碼</label>'+
+  '<input type="text" id="joinCode" class="code-input" maxlength="4" placeholder="ABCD" autocomplete="off">'+
+  '<button type="button" class="btn primary home-btn" onclick="uiJoin()">加入房間</button>'+
+  '<p class="note">斷線重連：用相同名字與房間碼重新加入即可回到座位。</p></section></div>'+
+  '<section class="card"><h2>快速單人測試</h2>'+
+  '<label class="fld">模式</label>'+segHTML("mode",[["versus","對抗（兩隊）"],["coop","合作"]],h.mode)+
+  '<label class="fld">總人數（不足由機器人補位並自動分隊）</label>'+segHTML("count",counts,h.count)+
+  '<label class="fld">進階題目卡</label>'+segHTML("advanced",[["1","包含進階卡"],["0","不含進階卡"]],h.advanced?"1":"0")+
+  '<button type="button" class="btn coral home-btn" onclick="uiSolo()">開始單人測試</button>'+
+  '<p class="note">對抗模式至少 4 人（每隊至少 2 人）；合作模式 2～5 人。'+
+  '機器人出題會依目標位置給線索，猜測時也會在討論區給建議。</p></section>'+
+  '<section class="card">'+rulesHTML()+'</section>';
+  document.getElementById("app").innerHTML=html;
+}
+function getName(id){
+  var el=document.getElementById(id),name=el?el.value.trim().slice(0,12):"";
+  if(!name){client.error="請先輸入名字。";render();return null;}
+  client.error="";return name;
+}
+function uiCreate(){
+  var name=getName("hostName");if(!name)return;
+  hostCreateRoom(name,{playerCount:6,botCount:0,mode:"versus",advanced:true},false);
+}
+function uiJoin(){
+  var name=getName("joinName");if(!name)return;
+  var code=(document.getElementById("joinCode").value||"").trim().toUpperCase();
+  if(code.length!==4){client.error="請輸入 4 碼房間碼。";render();return;}
+  joinRoom(name,code);
+}
+function uiSolo(){
+  var name=(document.getElementById("hostName")||{}).value;
+  name=(name||"").trim().slice(0,12)||"玩家";
+  var h=client.home;
+  hostCreateRoom(name,{playerCount:h.count,botCount:h.count-1,mode:h.mode,advanced:h.advanced},true);
+}
+
+function meOf(v){return v.players.filter(function(p){return p.seatId===v.mySeatId;})[0]||null;}
+function playerHTML(v,p,opts){
+  opts=opts||{};
+  var isMe=p.seatId===v.mySeatId,isPsychic=p.seatId===v.psychicSeatId;
+  var color=v.settings.mode==="coop"?"#00897b":TEAM_COLORS[p.team];
+  var badges="";
+  if(p.seatId==="s1")badges+='<span class="badge">房主</span>';
+  if(p.isBot)badges+='<span class="badge">機器人</span>';
+  if(isMe)badges+='<span class="badge">你</span>';
+  if(isPsychic&&v.phase!=="lobby")badges+='<span class="badge psychic">出題者</span>';
+  if(v.phase==="lobby"&&!p.isBot)badges+=p.ready?'<span class="badge ready">已準備</span>':'<span class="badge">未準備</span>';
+  var meta=p.isBot?"機器人補位":
+    '<span class="'+(p.connected?"dot-on":"dot-off")+'"></span>'+(p.connected?"已連線":"斷線（機器人託管）");
+  var extra="";
+  if(opts.teamBtn)extra='<button type="button" class="btn" onclick="uiTeam(\''+p.seatId+'\')">換到'+
+    TEAM_NAMES[1-p.team]+'</button>';
+  return '<div class="player'+(isMe?" me":"")+(isPsychic&&v.phase!=="lobby"?" turn":"")+'">'+
+    '<div class="pdot" style="background:'+color+'">'+esc(p.name.slice(0,1))+'</div>'+
+    '<div class="grow"><div class="pname">'+esc(p.name)+badges+'</div>'+
+    '<div class="pmeta">'+meta+'</div></div>'+extra+'</div>';
+}
+function settingsSeg(key,options,current){
+  return '<div class="seg">'+options.map(function(o){
+    return '<button type="button" class="'+(String(o[0])===String(current)?"on":"")+
+      '" onclick="uiSetting(\''+key+'\',\''+o[0]+'\')">'+esc(o[1])+'</button>';
+  }).join("")+'</div>';
+}
+function uiSetting(key,val){
+  var v=client.view;if(!v)return;
+  var s=Object.assign({},v.settings);
+  if(key==="playerCount")s.playerCount=+val;
+  else if(key==="botCount")s.botCount=+val;
+  else if(key==="mode")s.mode=val;
+  else if(key==="advanced")s.advanced=val==="1";
+  if(s.mode==="coop")s.playerCount=clamp(s.playerCount,2,5);
+  else s.playerCount=clamp(s.playerCount,4,12);
+  s.botCount=clamp(s.botCount,0,s.playerCount-1);
+  sendAction({type:"settings",settings:s});
+}
+function uiTeam(seatId){sendAction({type:"team",seatId:seatId});}
+function renderLobby(v){
+  var isHost=client.mode==="host",s=v.settings,me=meOf(v);
+  var hs=v.players.filter(function(p){return !p.isBot;});
+  var slots=s.playerCount-s.botCount;
+  var html=bannerHTML();
+  if(client.error)html+='<div class="err">'+esc(client.error)+'</div>';
+  html+='<div class="actionbar"><div class="roomline"><span>房間碼</span>'+
+    '<span class="roomcode">'+esc(client.code)+'</span>'+
+    '<span>'+(s.mode==="coop"?"合作模式":"對抗模式")+'・'+s.playerCount+' 人・機器人 '+s.botCount+' 位</span>'+
+    '<span class="grow"></span><button type="button" class="btn danger" onclick="askLeave()">離開房間</button></div>'+
+    '<div class="phase"><span class="step-tag">'+(v.step==="settings"?"步驟 1／2":"步驟 2／2")+'</span>'+
+    (v.step==="settings"?"房主設定":"全員準備")+'</div>'+
+    '<div class="instr">'+(v.step==="settings"?
+      (isHost?"設定人數、機器人、模式與進階卡；朋友可用房間碼先加入。改設定會重置準備狀態。":
+        "等待房主設定，朋友可用房間碼加入。"):
+      "確認分隊後按「我準備好了」，全員到齊並準備完成將倒數開局。")+'</div></div>';
+  html+='<div class="room-grid"><div>';
+  if(v.countdown!=null)html+='<div class="countdown" style="margin-top:14px">'+v.countdown+' 秒後開局…</div>';
+  html+='<section class="card"><h2>玩家與分隊（真人 '+hs.length+'／'+slots+'）</h2>';
+  if(s.mode==="coop"){
+    html+='<div class="team-head"><h3 style="color:var(--teal)">全體一隊（合作）</h3></div>';
+    hs.forEach(function(p){html+=playerHTML(v,p);});
+  }else{
+    [0,1].forEach(function(t){
+      var members=hs.filter(function(p){return p.team===t;});
+      html+='<div class="team-head"><h3 class="team'+t+'">'+TEAM_NAMES[t]+'</h3>'+
+        '<span class="muted small">真人 '+members.length+' 位</span></div>';
+      if(!members.length)html+='<p class="note">尚無真人，機器人將補位。</p>';
+      members.forEach(function(p){html+=playerHTML(v,p,{teamBtn:isHost});});
+    });
+    if(isHost)html+='<div class="controls"><button type="button" class="btn" '+
+      'onclick="sendAction({type:\'balance\'})">自動平衡分隊</button></div>';
+  }
+  for(var i=hs.length;i<slots;i++)
+    html+='<div class="player seat-empty"><div class="pdot" style="background:#9aa3c0">？</div>'+
+      '<div class="grow"><div class="pname muted">等待玩家加入…</div>'+
+      '<div class="pmeta">把房間碼 '+esc(client.code)+' 給朋友</div></div></div>';
+  if(s.botCount>0)html+='<p class="note">開局時將由 '+s.botCount+' 位機器人補位'+
+    (s.mode==="coop"?"。":"並自動分到人數較少的隊伍。")+'</p>';
+  html+='</section></div><div>';
+  html+='<section class="card"><h2>遊戲設定</h2>';
+  if(isHost){
+    var counts=[];for(var n=2;n<=12;n++)counts.push([n,n+" 人"]);
+    var bots=[];for(var b=0;b<12;b++)bots.push([b,b+" 位"]);
+    html+='<label class="fld">模式</label>'+settingsSeg("mode",
+      [["versus","對抗（兩隊）"],["coop","合作"]],s.mode)+
+      '<label class="fld">總人數</label>'+settingsSeg("playerCount",counts,s.playerCount)+
+      '<label class="fld">機器人數量</label>'+settingsSeg("botCount",bots,s.botCount)+
+      '<label class="fld">進階題目卡</label>'+settingsSeg("advanced",
+      [["1","包含進階卡"],["0","不含進階卡"]],s.advanced?"1":"0")+
+      '<p class="note">對抗模式 4～12 人（每隊至少 2 人，含機器人）；合作模式 2～5 人。'+
+      '真人座位 = 總人數 − 機器人。</p>';
+    if(v.step==="settings")
+      html+='<button type="button" class="btn primary home-btn" '+
+        'onclick="sendAction({type:\'step\',step:\'ready\'})">確認設定，進入準備</button>';
+    else
+      html+='<button type="button" class="btn home-btn" '+
+        'onclick="sendAction({type:\'step\',step:\'settings\'})">回到設定（重置準備）</button>';
+  }else{
+    html+='<p class="instr">'+(s.mode==="coop"?"合作模式":"對抗模式")+'・總人數 '+s.playerCount+
+      ' 人・機器人 '+s.botCount+' 位・'+(s.advanced?"含進階卡":"不含進階卡")+'</p>'+
+      '<p class="note">設定由房主調整；房主改設定會重置全員準備狀態。</p>';
+  }
+  if(v.step==="ready"&&me){
+    html+='<button type="button" class="btn '+(me.ready?"":"primary")+' home-btn" '+
+      'onclick="sendAction({type:\'ready\',ready:'+(!me.ready)+'})">'+
+      (me.ready?"取消準備":"我準備好了")+'</button>';
+    if(hs.length<slots)html+='<p class="note">還差 '+(slots-hs.length)+' 位真人加入（或請房主增加機器人）。</p>';
+    else if(s.mode!=="coop"&&!teamsValidClient(v))
+      html+='<p class="note" style="color:var(--red);font-weight:700">分隊不合法：含機器人後每隊至少要 2 人，請房主調整分隊或自動平衡。</p>';
+  }
+  html+='</section><section class="card">'+rulesHTML()+'</section>';
+  html+='<section class="card"><h2>紀錄</h2><div class="log">'+
+    v.log.map(function(m){return '<div>'+esc(m)+'</div>';}).join("")+'</div></section>';
+  html+='</div></div>';
+  document.getElementById("app").innerHTML=html;
+}
+function teamsValidClient(v){
+  var hs=v.players.filter(function(p){return !p.isBot;});
+  var h0=hs.filter(function(p){return p.team===0;}).length,h1=hs.length-h0,b=v.settings.botCount;
+  return h0+b>=2&&h1+b>=2&&h0<=v.settings.playerCount-2&&h1<=v.settings.playerCount-2;
+}
+function polar(cx,cy,r,val){
+  var ang=Math.PI-(val/100)*Math.PI;
+  return [cx+r*Math.cos(ang),cy-r*Math.sin(ang)];
+}
+function wedge(cx,cy,r0,r1,v0,v1,fill,opacity){
+  v0=clamp(v0,0,100);v1=clamp(v1,0,100);if(v1<=v0)return "";
+  var a=polar(cx,cy,r1,v0),b=polar(cx,cy,r1,v1),c=polar(cx,cy,r0,v1),d=polar(cx,cy,r0,v0);
+  var large=(v1-v0)>50?1:0;
+  return '<path d="M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+
+    ' A'+r1+' '+r1+' 0 '+large+' 1 '+b[0].toFixed(1)+' '+b[1].toFixed(1)+
+    ' L'+c[0].toFixed(1)+' '+c[1].toFixed(1)+
+    ' A'+r0+' '+r0+' 0 '+large+' 0 '+d[0].toFixed(1)+' '+d[1].toFixed(1)+
+    ' Z" fill="'+fill+'" opacity="'+(opacity||1)+'"/>';
+}
+function dialHTML(v,canDrag){
+  var cx=320,cy=325,r1=285,r0=150;
+  var needle=client.ui.dragging&&client.ui.needle!=null?client.ui.needle:v.needle;
+  var s='<svg id="dialSvg" viewBox="0 0 640 360" role="img" aria-label="光譜轉盤">';
+  s+='<defs><linearGradient id="spec" x1="0" y1="0" x2="1" y2="0">'+
+    '<stop offset="0" stop-color="#3949ab"/><stop offset=".5" stop-color="#26a69a"/>'+
+    '<stop offset="1" stop-color="#e64a35"/></linearGradient></defs>';
+  s+=wedge(cx,cy,r0,r1,0,100,"url(#spec)",0.92);
+  for(var t=0;t<=100;t+=10){
+    var p1=polar(cx,cy,r1,t),p2=polar(cx,cy,r1-16,t);
+    s+='<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+
+      '" y2="'+p2[1].toFixed(1)+'" stroke="rgba(255,255,255,.75)" stroke-width="2.5"/>';
+  }
+  if(v.target!=null){
+    var coop=v.settings.mode==="coop";
+    s+=wedge(cx,cy,r0,r1,v.target-15,v.target-9,"#ffd54f",0.95);
+    s+=wedge(cx,cy,r0,r1,v.target+9,v.target+15,"#ffd54f",0.95);
+    s+=wedge(cx,cy,r0,r1,v.target-9,v.target-3,"#ff9800",0.97);
+    s+=wedge(cx,cy,r0,r1,v.target+3,v.target+9,"#ff9800",0.97);
+    s+=wedge(cx,cy,r0,r1,v.target-3,v.target+3,"#c62828",1);
+    [[v.target-12,"2"],[v.target-6,"3"],[v.target,coop?"3":"4"],[v.target+6,"3"],[v.target+12,"2"]]
+      .forEach(function(z){
+        if(z[0]<1||z[0]>99)return;
+        var p=polar(cx,cy,(r0+r1)/2,z[0]);
+        s+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+9).toFixed(1)+
+          '" text-anchor="middle" font-size="27" font-weight="900" fill="#fff" '+
+          'stroke="rgba(0,0,0,.35)" stroke-width="3" paint-order="stroke">'+z[1]+'</text>';
+      });
+  }
+  var tip=polar(cx,cy,r1-8,needle),tail=polar(cx,cy,58,needle);
+  s+='<line x1="'+tail[0].toFixed(1)+'" y1="'+tail[1].toFixed(1)+'" x2="'+tip[0].toFixed(1)+
+    '" y2="'+tip[1].toFixed(1)+'" stroke="#212121" stroke-width="7" stroke-linecap="round"/>';
+  s+='<line x1="'+tail[0].toFixed(1)+'" y1="'+tail[1].toFixed(1)+'" x2="'+tip[0].toFixed(1)+
+    '" y2="'+tip[1].toFixed(1)+'" stroke="#ffd54f" stroke-width="3" stroke-linecap="round"/>';
+  s+='<circle cx="'+tip[0].toFixed(1)+'" cy="'+tip[1].toFixed(1)+'" r="13" fill="#c62828" '+
+    'stroke="#fff" stroke-width="3.5"/>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="30" fill="#263238" stroke="#fff" stroke-width="4"/>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#ffd54f"/>';
+  s+='</svg>';
+  return '<div class="dial-wrap'+(canDrag?" draggable":"")+'">'+s+'</div>';
+}
+function bindDial(canDrag){
+  if(!canDrag)return;
+  var svg=document.getElementById("dialSvg");if(!svg)return;
+  function valueFromEvent(e){
+    var rect=svg.getBoundingClientRect();
+    var x=(e.clientX-rect.left)/rect.width*640,y=(e.clientY-rect.top)/rect.height*360;
+    var ang=Math.atan2(325-y,x-320);
+    return clamp((1-ang/Math.PI)*100,0,100);
+  }
+  svg.addEventListener("pointerdown",function(e){
+    client.ui.dragging=true;client.ui.needle=valueFromEvent(e);
+    try{svg.setPointerCapture(e.pointerId);}catch(err){}
+    sendNeedle(true);refreshDialOnly();e.preventDefault();
+  });
+  svg.addEventListener("pointermove",function(e){
+    if(!client.ui.dragging)return;
+    client.ui.needle=valueFromEvent(e);sendNeedle(false);refreshDialOnly();
+  });
+  function end(e){
+    if(!client.ui.dragging)return;
+    client.ui.dragging=false;sendNeedle(true);
+    setTimeout(render,60);
+  }
+  svg.addEventListener("pointerup",end);
+  svg.addEventListener("pointercancel",end);
+}
+function sendNeedle(force){
+  var now=Date.now();
+  if(!force&&now-client.ui.lastSend<120)return;
+  client.ui.lastSend=now;
+  sendAction({type:"needle",value:client.ui.needle});
+}
+function refreshDialOnly(){
+  var v=client.view;if(!v)return;
+  var wrap=document.querySelector(".dial-wrap");
+  if(wrap){var tmp=document.createElement("div");tmp.innerHTML=dialHTML(v,true);
+    wrap.replaceWith(tmp.firstChild);bindDial(true);}
+  var slider=document.getElementById("needleRange");
+  if(slider&&client.ui.needle!=null)slider.value=client.ui.needle;
+}
+function uiSlider(val){
+  client.ui.needle=+val;client.ui.dragging=true;sendNeedle(false);refreshDialOnly();
+  client.ui.dragging=false;
+}
+function uiSliderEnd(){sendNeedle(true);}
+
+function phaseInfo(v){
+  var me=meOf(v),psychic=v.players.filter(function(p){return p.seatId===v.psychicSeatId;})[0];
+  var pname=psychic?psychic.name:"出題者",coop=v.settings.mode==="coop";
+  var iAmPsychic=me&&me.seatId===v.psychicSeatId;
+  var myTeam=me?me.team:0;
+  if(v.phase==="clue"){
+    if(iAmPsychic)return {title:"你是出題者：看目標區，給一個線索",
+      instr:"轉盤上的紅／橘／黃區就是目標（只有你看得到）。輸入一個簡潔線索，建議 5 字內；"+
+      "不要用程度修飾詞、卡上的詞或同義詞，也不要用數字標位置。"};
+    return {title:"等待 "+pname+" 出題",
+      instr:(coop?"全體合作":TEAM_NAMES[v.activeTeam])+"出題中，線索出現後由隊員猜指針位置。"};
+  }
+  if(v.phase==="guess"){
+    if(iAmPsychic)return {title:"隊友猜測中（你不可發言）",
+      instr:"線索已送出，目標區已蓋上。請安靜看隊友討論，不要提示。"};
+    if(coop||myTeam===v.activeTeam)return {title:"拖動指針，猜目標在哪裡",
+      instr:"在隊內討論區討論，拖動轉盤指針或滑桿調整位置，任一隊員按確認鎖定。"};
+    return {title:TEAM_NAMES[v.activeTeam]+" 猜測中",
+      instr:"等對方鎖定指針後，換你們猜目標在指針左邊還是右邊。"};
+  }
+  if(v.phase==="leftright"){
+    if(myTeam!==v.activeTeam)return {title:"猜目標在指針哪一邊？",
+      instr:"在隊內討論區討論後，任一隊員按左邊或右邊確認。猜對得 1 分（對方命中 4 分時不得分）。"};
+    return {title:"對手猜左右中",
+      instr:TEAM_NAMES[1-v.activeTeam]+" 正在猜目標中心在指針左邊還是右邊。"};
+  }
+  if(v.phase==="reveal"){
+    var r=v.lastResult||{};
+    var t=coop?("揭曉：得 "+r.pts+" 分"+(r.extra?"，命中中央補 1 張卡！":"")):
+      ("揭曉："+TEAM_NAMES[v.activeTeam]+" 得 "+r.pts+" 分"+
+       (r.lrPts?"，"+TEAM_NAMES[1-v.activeTeam]+" 左右猜對 +1 分":"")+
+       (r.lrBlocked?"（左右猜對但命中 4 分不得分）":""));
+    return {title:t,instr:"指針與目標中心距離 "+r.dist+"。看完後按下一回合（或等自動繼續）。"};
+  }
+  if(v.phase==="over"){
+    if(coop)return {title:"合作結束：總分 "+v.coopScore,instr:v.rating};
+    return {title:TEAM_NAMES[v.winners[0]]+" 獲勝！",
+      instr:"最終比分 左腦隊 "+v.scores[0]+"："+v.scores[1]+" 右腦隊。"};
+  }
+  return {title:"",instr:""};
+}
+function renderGame(v){
+  var me=meOf(v),coop=v.settings.mode==="coop",isHost=client.mode==="host";
+  var card=v.cardIdx!=null?CARDS[v.cardIdx]:null;
+  var info=phaseInfo(v);
+  var iAmPsychic=me&&me.seatId===v.psychicSeatId;
+  var canGuess=v.phase==="guess"&&me&&!iAmPsychic&&(coop||me.team===v.activeTeam);
+  var canLR=v.phase==="leftright"&&me&&me.team!==v.activeTeam;
+  var canChat=(v.phase==="guess"&&me&&!iAmPsychic&&(coop||me.team===v.activeTeam))||canLR;
+  var html="";
+  if(client.error)html+='<div class="err">'+esc(client.error)+'</div>';
+  html+='<div class="actionbar"><div class="roomline">'+
+    (client.solo?'<span>快速單人測試</span>':'<span>房間碼</span><span class="roomcode">'+esc(client.code)+'</span>')+
+    '<span>'+(coop?"合作模式・剩餘卡 "+v.cardsLeft+" 張・總分 "+v.coopScore:
+      "左腦隊 "+v.scores[0]+"："+v.scores[1]+" 右腦隊")+'</span>'+
+    '<span>第 '+v.round+' 回合'+(v.sd?"・驟死回合":"")+'</span><span class="grow"></span>'+
+    (isHost&&!client.solo?'<button type="button" class="btn" onclick="askLeave()">中止對局</button>':
+      '<button type="button" class="btn danger" onclick="askLeave()">離開</button>')+
+    '</div><div class="phase">'+esc(info.title)+'</div>'+
+    '<div class="instr">'+esc(info.instr)+'</div>';
+  if(v.phase==="clue"&&iAmPsychic&&card){
+    html+='<div class="controls"><input type="text" id="clueInput" class="grow" maxlength="20" '+
+      'placeholder="輸入簡潔線索（建議 5 字內）" onkeydown="if(event.key===\'Enter\')uiClue()">'+
+      '<button type="button" class="btn primary big" onclick="uiClue()">送出線索</button>'+
+      (v.redrawUsed?"":'<button type="button" class="btn" onclick="sendAction({type:\'redraw\'})">換一張卡</button>')+
+      '</div><div id="clueErr" class="small" style="color:var(--red);font-weight:700;margin-top:8px"></div>';
+  }
+  if(canGuess)
+    html+='<div class="controls"><button type="button" class="btn coral big" '+
+      'onclick="sendAction({type:\'confirmGuess\'})">確認指針位置</button>'+
+      '<span class="muted small">確認前可自由調整，任一隊員確認即鎖定。</span></div>';
+  if(canLR)
+    html+='<div class="controls lr-btns">'+
+      '<button type="button" class="btn primary" onclick="sendAction({type:\'lr\',choice:\'left\'})">◀ 目標在左邊</button>'+
+      '<button type="button" class="btn coral" onclick="sendAction({type:\'lr\',choice:\'right\'})">目標在右邊 ▶</button></div>';
+  if(v.phase==="reveal")
+    html+='<div class="controls"><button type="button" class="btn primary big" '+
+      'onclick="sendAction({type:\'next\'})">下一回合</button></div>';
+  if(v.phase==="over"){
+    html+='<div class="controls">'+(isHost?
+      '<button type="button" class="btn primary big" onclick="sendAction({type:\'abort\'})">回到準備室再來一局</button>':
+      '<span class="muted">等待房主回到準備室。</span>')+
+      '<button type="button" class="btn" onclick="askLeave()">離開</button></div>';
+  }
+  html+='</div>';
+  if(v.phase==="over")
+    html+='<section class="card winner-banner"><div class="big">'+esc(info.title)+'</div>'+
+      '<p class="instr">'+esc(info.instr)+'</p></section>';
+  html+='<section class="card dial-card">';
+  if(card){
+    html+='<div class="concepts"><div class="concept"><span class="dir">◀ 左端</span>'+esc(card[0])+
+      (card[7]?'<span class="badge">進階卡</span>':"")+'</div>'+
+      '<div class="concept right"><span class="dir">右端 ▶</span>'+esc(card[1])+'</div></div>';
+  }
+  html+=dialHTML(v,canGuess);
+  if(v.clue)
+    html+='<div class="clue-box"><div class="small muted">線索</div>'+
+      '<div class="clue">「'+esc(v.clue)+'」</div></div>';
+  else if(v.phase==="clue"&&iAmPsychic&&card){
+    var sugg=shuffle([card[2],card[3],card[4],card[5],card[6]].slice());
+    html+='<div class="clue-box"><div class="small muted">目標區只有你看得到・想不到可點選範例線索（機器人隊友也看得懂）</div>'+
+      '<div class="chips" style="justify-content:center">'+sugg.map(function(s){
+        return '<button type="button" class="chip" onclick="uiClueText(this.textContent)">'+esc(s)+'</button>';
+      }).join("")+'</div></div>';
+  }
+  if(canGuess){
+    var nv=client.ui.dragging&&client.ui.needle!=null?client.ui.needle:v.needle;
+    html+='<input type="range" id="needleRange" min="0" max="100" step="0.5" value="'+nv+'" '+
+      'aria-label="指針位置" oninput="uiSlider(this.value)" onchange="uiSliderEnd()">';
+  }
+  html+='</section>';
+  html+='<div class="game-grid"><div><section class="card"><h2>'+
+    (coop?"隊員與分數":"兩隊分數與隊員")+'</h2>';
+  if(coop){
+    html+='<div class="team-head"><h3 style="color:var(--teal)">全體一隊</h3>'+
+      '<span class="score">'+v.coopScore+' 分</span></div>'+
+      '<p class="note">剩餘卡 '+v.cardsLeft+' 張・16～18 分獲勝・25 分以上最高評級</p>';
+    v.players.forEach(function(p){html+=playerHTML(v,p);});
+  }else{
+    [0,1].forEach(function(t){
+      html+='<div class="team-head"><h3 class="team'+t+'">'+TEAM_NAMES[t]+
+        (v.activeTeam===t&&v.phase!=="over"?'<span class="badge psychic">出題隊</span>':"")+
+        '</h3><span class="score team'+t+'">'+v.scores[t]+' 分</span></div>';
+      v.players.filter(function(p){return p.team===t;})
+        .forEach(function(p){html+=playerHTML(v,p);});
+    });
+  }
+  html+='</section></div><div>';
+  html+='<section class="card"><h2>隊內討論'+(coop?"":"（僅同隊可見）")+'</h2><div class="chat-log" id="chatLog">';
+  if(!v.chat.length)html+='<div class="chat-empty">'+
+    (iAmPsychic&&v.phase==="guess"?"隊友討論會顯示在這裡，你不可發言。":"尚無訊息。")+'</div>';
+  v.chat.forEach(function(m){
+    html+='<div class="chat-msg"><b>'+esc(m.name)+'：</b>'+esc(m.text)+'</div>';
+  });
+  html+='</div>';
+  if(canChat)
+    html+='<div class="chat-form"><input type="text" id="chatInput" maxlength="120" '+
+      'placeholder="和隊友討論…" onkeydown="if(event.key===\'Enter\')uiChat()">'+
+      '<button type="button" class="btn primary" onclick="uiChat()">送出</button></div>';
+  else if(iAmPsychic&&v.phase==="guess")
+    html+='<p class="note">出題者送出線索後不可發言。</p>';
+  html+='</section>';
+  html+='<section class="card"><h2>對局紀錄</h2><div class="log">'+
+    v.log.map(function(m){return '<div>'+esc(m)+'</div>';}).join("")+'</div></section>';
+  html+='<section class="card">'+rulesHTML()+'</section>';
+  html+='</div></div>';
+  document.getElementById("app").innerHTML=html;
+  bindDial(canGuess);
+  var cl=document.getElementById("chatLog");if(cl)cl.scrollTop=cl.scrollHeight;
+  var ci=document.getElementById("clueInput");if(ci&&document.activeElement!==ci)ci.focus();
+}
+function uiClue(){
+  var el=document.getElementById("clueInput");
+  uiClueText(el?el.value:"");
+}
+function uiClueText(text){
+  text=String(text||"").trim();
+  var err=document.getElementById("clueErr");
+  if(!text){if(err)err.textContent="請先輸入線索。";return;}
+  if(/^[0-9０-９.．%％\s]+$/.test(text)){
+    if(err)err.textContent="線索不可用數字或百分比標位置，請換一個概念詞。";return;}
+  sendAction({type:"clue",text:text});
+}
+function uiChat(){
+  var el=document.getElementById("chatInput");if(!el)return;
+  var text=el.value.trim();if(!text)return;
+  el.value="";sendAction({type:"chat",text:text});
+}
+function render(){
+  if(client.ui.dragging)return;
+  if(!client.mode||!client.view){renderHome();return;}
+  var v=client.view;
+  /* 保留輸入中的文字，避免廣播重繪洗掉 */
+  var keep={};
+  ["clueInput","chatInput"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el&&document.activeElement===el)keep[id]=el.value;
+  });
+  if(v.phase==="lobby")renderLobby(v);else renderGame(v);
+  var scrollKey=v.phase+"-"+v.round+"-"+v.step;
+  if(client.ui.scrollKey!==scrollKey){client.ui.scrollKey=scrollKey;window.scrollTo(0,0);}
+  Object.keys(keep).forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.value=keep[id];el.focus();}
+  });
+}
+render();
+</script>
+</body>
+</html>
