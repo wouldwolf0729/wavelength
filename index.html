@@ -212,7 +212,7 @@ var SEG_CENTERS=[10,30,50,70,90];
 function zoneScore(dist){return dist<=3?4:dist<=9?3:dist<=15?2:0;}
 
 var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
-  view:null,error:"",joining:false,solo:false,
+  view:null,error:"",joining:false,solo:false,creating:false,peerReady:false,peerTimer:null,
   home:{count:6,mode:"versus",advanced:true},
   ui:{needle:null,dragging:false,lastSend:0}};
 var host=null, botTimer=null, countdownTimer=null, botToken=0;
@@ -240,25 +240,81 @@ function normalizeSettings(s){
 }
 function hostCreateRoom(name,settings,solo){
   client.mode="host";client.myName=name;client.error="";client.solo=!!solo;
+  client.creating=!solo;client.peerReady=!!solo;
   host=newHostState(normalizeSettings(settings));
   host.players.push(makePlayer("s1",name,false,0));
   client.mySeatId="s1";log(host,name+" 建立了房間。");
+  /* 房主自己的畫面資料要先建立，否則 render() 會因 view 為空又畫回首頁，
+     按了「建立房間」看起來就像完全沒反應。 */
+  client.view=viewFor(client.mySeatId);
   if(solo){client.code="單人";startGame();}
-  else{tryOpenPeer(0);render();}
+  else{client.code="";render();tryOpenPeer(0);}
+}
+var PEER_FALLBACKS=[
+  "https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"];
+function ensurePeer(cb){
+  if(typeof Peer!=="undefined"){cb(true);return;}
+  var idx=0;
+  (function next(){
+    if(typeof Peer!=="undefined"){cb(true);return;}
+    if(idx>=PEER_FALLBACKS.length){cb(false);return;}
+    var s=document.createElement("script");
+    s.src=PEER_FALLBACKS[idx++];
+    s.onload=function(){next();};
+    s.onerror=function(){next();};
+    document.head.appendChild(s);
+  })();
+}
+function peerFail(msg){
+  if(client.peerTimer){clearTimeout(client.peerTimer);client.peerTimer=null;}
+  client.creating=false;client.peerReady=false;client.error=msg;render();
 }
 function tryOpenPeer(attempt){
-  if(typeof Peer==="undefined"){client.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
-  var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",code="";
-  for(var i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];
-  client.code=code;
-  var peer=new Peer(PEER_PREFIX+code.toLowerCase());client.peer=peer;
-  peer.on("open",function(){render();});
-  peer.on("connection",function(conn){hostOnConnection(conn);});
-  peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
-  peer.on("error",function(err){
-    if(err&&err.type==="unavailable-id"&&attempt<6){try{peer.destroy();}catch(e){}tryOpenPeer(attempt+1);}
-    else if(client.mode==="host"){client.error="房間連線發生問題（"+(err&&err.type||"未知")+"），請重新整理後再試。";render();}
+  client.creating=true;client.peerReady=false;
+  ensurePeer(function(ok){
+    if(client.mode!=="host"||client.solo)return;
+    if(!ok){peerFail("連線元件（PeerJS）載入失敗，房間還沒建立成功。請檢查網路後按「重試建立房間」。");return;}
+    var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",code="";
+    for(var i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+    client.code=code;render();
+    var peer;
+    try{peer=new Peer(PEER_PREFIX+code.toLowerCase());}
+    catch(e){peerFail("房間連線建立失敗，請按「重試建立房間」再試一次。");return;}
+    client.peer=peer;
+    if(client.peerTimer)clearTimeout(client.peerTimer);
+    client.peerTimer=setTimeout(function(){
+      if(client.peer===peer&&client.mode==="host"&&!client.peerReady)
+        peerFail("建立房間逾時，連線伺服器沒有回應。請檢查網路後按「重試建立房間」。");
+    },15000);
+    peer.on("open",function(){
+      if(client.peer!==peer)return;
+      if(client.peerTimer){clearTimeout(client.peerTimer);client.peerTimer=null;}
+      client.creating=false;client.peerReady=true;client.error="";
+      render();maybeCountdown();
+    });
+    peer.on("connection",function(conn){hostOnConnection(conn);});
+    peer.on("disconnected",function(){
+      if(client.peer!==peer||client.solo)return;
+      client.peerReady=false;client.creating=true;
+      client.error="與連線伺服器中斷，正在重新連線…";render();
+      try{peer.reconnect();}catch(e){}
+    });
+    peer.on("error",function(err){
+      if(client.peer!==peer)return;
+      if(err&&err.type==="unavailable-id"&&attempt<6){
+        try{peer.destroy();}catch(e){}tryOpenPeer(attempt+1);
+      }else if(client.mode==="host"&&!client.solo){
+        peerFail("房間連線發生問題（"+(err&&err.type||"未知")+"），請按「重試建立房間」再試一次。");
+      }
+    });
   });
+}
+function uiRetryPeer(){
+  if(client.mode!=="host"||client.solo)return;
+  if(client.peer){try{client.peer.destroy();}catch(e){}client.peer=null;}
+  client.error="";client.creating=true;client.peerReady=false;render();
+  tryOpenPeer(0);
 }
 function hostOnConnection(conn){
   conn.on("data",function(data){
@@ -326,6 +382,7 @@ function cancelCountdown(){
 }
 function maybeCountdown(){
   var G=host;if(!G||G.phase!=="lobby"||G.step!=="ready")return;
+  if(!client.solo&&!client.peerReady)return; /* 房間連線還沒建立好先不倒數開局 */
   var hs=humans(G);
   var ok=hs.length>=humanSlots(G)&&hs.every(function(p){return p.ready&&p.connected;})&&teamsValid(G);
   if(ok&&!countdownTimer){
@@ -626,7 +683,16 @@ function sendAction(a){
 }
 
 function joinRoom(name,code){
-  if(typeof Peer==="undefined"){client.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
+  if(typeof Peer==="undefined"){
+    client.mode="guest";client.myName=name;client.code=code;client.error="";client.joining=true;render();
+    ensurePeer(function(ok){
+      if(client.mode!=="guest")return;
+      if(ok)joinRoom(name,code);
+      else{client.error="連線元件（PeerJS）載入失敗，請檢查網路後再按一次「加入房間」。";
+        leaveToHome(true);render();}
+    });
+    return;
+  }
   client.mode="guest";client.myName=name;client.code=code;client.error="";client.joining=true;render();
   var peer=new Peer();client.peer=peer;
   var settled=false;
@@ -661,6 +727,8 @@ function leaveToHome(keepError){
   if(client.peer){try{client.peer.destroy();}catch(e){}}
   client.mode=null;client.peer=null;client.hostConn=null;client.conns={};
   client.view=null;client.mySeatId=null;client.joining=false;client.solo=false;host=null;
+  client.creating=false;client.peerReady=false;client.code="";
+  if(client.peerTimer){clearTimeout(client.peerTimer);client.peerTimer=null;}
   botToken++;if(botTimer){clearTimeout(botTimer);botTimer=null;}cancelCountdown();
   if(!keepError)client.error="";
 }
@@ -827,9 +895,18 @@ function renderLobby(v){
   var hs=v.players.filter(function(p){return !p.isBot;});
   var slots=s.playerCount-s.botCount;
   var html=bannerHTML();
-  if(client.error)html+='<div class="err">'+esc(client.error)+'</div>';
+  var codeReady=!isHost||client.solo||client.peerReady;
+  if(isHost&&!client.solo&&client.creating)
+    html+='<div class="notice">正在建立房間連線…房間碼確認後會顯示在下方，朋友就能用房間碼加入。你可以先設定人數與模式。</div>';
+  if(client.error){
+    html+='<div class="err">'+esc(client.error);
+    if(isHost&&!client.solo&&!client.creating&&!client.peerReady)
+      html+='<div class="controls"><button type="button" class="btn primary" '+
+        'onclick="uiRetryPeer()">重試建立房間</button></div>';
+    html+='</div>';
+  }
   html+='<div class="actionbar"><div class="roomline"><span>房間碼</span>'+
-    '<span class="roomcode">'+esc(client.code)+'</span>'+
+    '<span class="roomcode">'+esc(codeReady?client.code:"建立中…")+'</span>'+
     '<span>'+(s.mode==="coop"?"合作模式":"對抗模式")+'・'+s.playerCount+' 人・機器人 '+s.botCount+' 位</span>'+
     '<span class="grow"></span><button type="button" class="btn danger" onclick="askLeave()">離開房間</button></div>'+
     '<div class="phase"><span class="step-tag">'+(v.step==="settings"?"步驟 1／2":"步驟 2／2")+'</span>'+
@@ -858,7 +935,7 @@ function renderLobby(v){
   for(var i=hs.length;i<slots;i++)
     html+='<div class="player seat-empty"><div class="pdot" style="background:#9aa3c0">？</div>'+
       '<div class="grow"><div class="pname muted">等待玩家加入…</div>'+
-      '<div class="pmeta">把房間碼 '+esc(client.code)+' 給朋友</div></div></div>';
+      '<div class="pmeta">'+(codeReady?"把房間碼 "+esc(client.code)+" 給朋友":"房間建立完成後把房間碼給朋友")+'</div></div></div>';
   if(s.botCount>0)html+='<p class="note">開局時將由 '+s.botCount+' 位機器人補位'+
     (s.mode==="coop"?"。":"並自動分到人數較少的隊伍。")+'</p>';
   html+='</section></div><div>';
