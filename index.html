@@ -199,6 +199,14 @@ var CARDS=[
 ["天真","世故","幼稚園小朋友","國中生","大學生","業務員","老江湖",1],["直接","委婉","有話直說","當面拒絕","暗示一下","繞圈子說話","完全不說出口",1]
 ];
 var BOT_NAMES=["阿波","小頻","共感君","左腦妹","右腦哥","小轉盤","阿猜","靈靈","波波","頻頻","小針","大腦哥"];
+var BOT_LEVELS={
+  easy:{label:"簡單",desc:"線索含糊、猜指針偏差大、左右常猜錯，適合新手練習。"},
+  normal:{label:"中等",desc:"線索對應目標區間、猜測偏差中等（目前的機器人強度）。"},
+  hard:{label:"困難",desc:"線索精準對應目標區間、指針接近目標、左右判斷準。"},
+  expert:{label:"專家",desc:"線索與指針幾乎最佳，依題目語意與區間機率精準定位。"}
+};
+function botLevelOf(s){return BOT_LEVELS[s&&s.botLevel]?s.botLevel:"normal";}
+function botLevelLabel(s){return BOT_LEVELS[botLevelOf(s)].label;}
 var TEAM_NAMES=["左腦隊","右腦隊"];
 var TEAM_COLORS=["#3949ab","#e64a35"];
 var PEER_PREFIX="xin-ling-gong-gan-";
@@ -213,7 +221,7 @@ function zoneScore(dist){return dist<=3?4:dist<=9?3:dist<=15?2:0;}
 
 var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
   view:null,error:"",joining:false,solo:false,creating:false,peerReady:false,peerTimer:null,
-  home:{count:6,mode:"versus",advanced:true},
+  home:{count:6,mode:"versus",advanced:true,botLevel:"normal"},
   ui:{needle:null,dragging:false,lastSend:0}};
 var host=null, botTimer=null, countdownTimer=null, botToken=0;
 function log(G,msg){G.log.unshift(msg);if(G.log.length>80)G.log.length=80;}
@@ -236,7 +244,7 @@ function normalizeSettings(s){
   if(s.mode==="coop")s.playerCount=clamp(s.playerCount,2,5);
   else s.playerCount=clamp(s.playerCount,4,12);
   s.botCount=clamp(Math.round(s.botCount)||0,0,s.playerCount-1);
-  s.advanced=!!s.advanced;return s;
+  s.advanced=!!s.advanced;s.botLevel=botLevelOf(s);return s;
 }
 function hostCreateRoom(name,settings,solo){
   client.mode="host";client.myName=name;client.error="";client.solo=!!solo;
@@ -446,9 +454,54 @@ function inferCluePos(G){
   if(clue&&card[1]&&clue.indexOf(card[1])>=0)return 82;
   return null;
 }
+/* 機器人難度只影響精準度模型：出題者用它合法看到的目標給線索；
+   猜測方只能依線索語意推測（inferCluePos），絕不偷看 G.target。 */
 function botClue(G){
-  var card=CARDS[G.cardIdx];
-  return card[2+segOf(G.target)];
+  var card=CARDS[G.cardIdx],seg=segOf(G.target),level=botLevelOf(G.settings);
+  if(level==="easy"){
+    var r=Math.random();
+    if(r>=0.4){ /* 含糊：常給相鄰甚至隔一區的範例詞 */
+      var shift=(r<0.78?1:2)*(Math.random()<0.5?-1:1);
+      seg=clamp(seg+shift,0,4);
+    }
+  }
+  /* 中等／困難／專家：線索精準對應目標所在區間 */
+  return card[2+seg];
+}
+function botGuessPos(G){
+  var base=inferCluePos(G),level=botLevelOf(G.settings);
+  if(base==null){ /* 線索語意不明：難度越高越靠光譜中央（先驗最佳位置） */
+    if(level==="easy")return 5+Math.random()*90;
+    if(level==="normal")return 20+Math.random()*60;
+    if(level==="hard")return 50+(Math.random()*24-12);
+    return 50+(Math.random()*10-5);
+  }
+  var noise=level==="easy"?26:level==="normal"?8:level==="hard"?3:0.6;
+  return base+(Math.random()*2-1)*noise;
+}
+function botLRChoice(G){
+  var base=inferCluePos(G),level=botLevelOf(G.settings),needle=G.needle;
+  var centerSide=needle<50?"right":"left"; /* 指針偏一側時，目標較可能在另一側 */
+  function pick(side,p){return Math.random()<p?side:(side==="left"?"right":"left");}
+  if(base==null){
+    if(level==="easy")return pick(centerSide,0.5);
+    if(level==="normal")return pick(centerSide,0.65);
+    if(level==="hard")return pick(centerSide,0.85);
+    return centerSide; /* 專家：依均勻先驗選機率較高的一邊 */
+  }
+  var predicted=base<needle?"left":"right";
+  if(level==="easy")return pick(predicted,0.55);
+  if(level==="normal") /* 目前邏輯：線索位置明顯偏一邊就跟，接近時靠中央先驗 */
+    return Math.abs(base-needle)>4?predicted:pick(centerSide,0.65);
+  if(level==="hard")return pick(predicted,0.98);
+  /* 專家：若線索是區間範例詞，依目標落在該區間內的比例算左右機率，選較高者 */
+  var card=CARDS[G.cardIdx],seg=-1;
+  for(var s=0;s<5;s++)if(G.clue===card[2+s])seg=s;
+  if(seg>=0){
+    var pLeft=clamp((needle-seg*20)/20,0,1);
+    return pick(pLeft>=0.5?"left":"right",0.995);
+  }
+  return pick(predicted,0.99);
 }
 function scheduleBots(){
   var G=host;if(!G)return;
@@ -464,9 +517,7 @@ function scheduleBots(){
     var humanGuesser=guessers.some(function(p){return !botLike(p);});
     if(!humanGuesser&&guessers.length){
       later(1600,function(){
-        var base=inferCluePos(G);
-        var pos=base==null?20+Math.random()*60:base+(Math.random()*16-8);
-        G.needle=Math.round(clamp(pos,0,100)*10)/10;broadcast();
+        G.needle=Math.round(clamp(botGuessPos(G),0,100)*10)/10;broadcast();
         later(1100,function(){confirmGuess(guessers[0].seatId);});
       });
     }else if(humanGuesser){
@@ -476,13 +527,7 @@ function scheduleBots(){
     var opp=teamMembers(G,1-G.activeTeam);
     var humanOpp=opp.some(function(p){return !botLike(p);});
     if(!humanOpp&&opp.length){
-      later(1500,function(){
-        var base=inferCluePos(G),choice;
-        if(base!=null&&Math.abs(base-G.needle)>4)choice=base<G.needle?"left":"right";
-        else choice=(G.needle<50?(Math.random()<0.65?"right":"left"):
-          (Math.random()<0.65?"left":"right"));
-        submitLR(opp[0].seatId,choice);
-      });
+      later(1500,function(){submitLR(opp[0].seatId,botLRChoice(G));});
     }else if(humanOpp){
       maybeBotChat(G,opp,1-G.activeTeam,"lr");
     }
@@ -495,15 +540,29 @@ function maybeBotChat(G,members,team,kind){
   if(G.botChatKey===key)return;G.botChatKey=key;
   var bots=members.filter(function(p){return botLike(p);});
   if(!bots.length)return;
-  var base=inferCluePos(G),text;
+  var base=inferCluePos(G),text,level=botLevelOf(G.settings);
   if(kind==="guess"){
-    if(base==null)text="這個線索我還在想，你們覺得偏哪邊？";
+    if(base==null)text=level==="easy"?"這個線索我看不太懂，隨便猜一邊吧。":
+      "這個線索我還在想，你們覺得偏哪邊？";
+    else if(level==="easy"&&Math.random()<0.4)
+      text=base<50?"我覺得好像偏右耶，往右一點？":"我覺得好像偏左耶，往左一點？";
+    else if(level==="hard"||level==="expert"){
+      if(base<=10)text="線索很靠左端，指針往最左邊靠。";
+      else if(base<40)text="線索偏左但不到最左，放在左邊三分之一左右。";
+      else if(base>60&&base<90)text="線索偏右但不到最右，放在右邊三分之一左右。";
+      else if(base>=90)text="線索很靠右端，指針往最右邊靠。";
+      else text="線索就在正中央附近，指針放中間。";
+    }
     else if(base<35)text="我覺得滿偏左的，往左一點。";
     else if(base>65)text="我覺得滿偏右的，往右一點。";
     else text="感覺在中間附近，別偏太遠。";
   }else{
     if(base==null)text="目標應該在指針哪一邊？大家想想。";
-    else text="我猜目標在指針"+(base<G.needle?"左":"右")+"邊。";
+    else{
+      var side=base<G.needle?"左":"右";
+      if(level==="easy"&&Math.random()<0.4)side=side==="左"?"右":"左";
+      text="我猜目標在指針"+side+"邊。";
+    }
   }
   setTimeout(function(){
     if(!host||host!==G||G.phase===(kind==="guess"?"guess":"leftright")===false)return;
@@ -781,6 +840,9 @@ function rulesHTML(){
   '<li><b>合作模式：</b>隨機 7 張卡，卡用完結束；區域標示仍為 2-3-4-3-2，但中央 4 分區只計 3 分，命中中央補 1 張卡；無左右猜測。'+
   '結束依總分評級，16～18 分獲勝，25 分以上最高評級。</li>'+
   '<li><b>目標區寬度：</b>原版未公開，本版採 4 分區約光譜 6%、3 分區兩側各約 6%、2 分區兩側各約 6%。</li>'+
+  '<li><b>機器人難度：</b>簡單／中等（預設）／困難／專家四檔，快速單人與準備室可設定、全房共用，'+
+  '斷線託管也用同一難度。簡單線索含糊、猜測偏差大、左右常猜錯；困難與專家線索精準、指針接近目標、'+
+  '左右判斷準。猜測方機器人只依線索語意推測，不會偷看目標。</li>'+
   '<li><b>連線：</b>房主裝置主持對局，對局期間請保持頁面開啟。斷線玩家由機器人託管，'+
   '用相同名字與房間碼可重新加入。目標位置只會傳給出題者。</li></ul></details>';
 }
@@ -794,6 +856,7 @@ function homeSet(key,val){
   if(key==="count")client.home.count=+val;
   else if(key==="mode")client.home.mode=val;
   else if(key==="advanced")client.home.advanced=val==="1";
+  else if(key==="botLevel")client.home.botLevel=botLevelOf({botLevel:val});
   if(client.home.mode==="coop")client.home.count=clamp(client.home.count,2,5);
   else client.home.count=clamp(client.home.count,4,12);
   render();
@@ -822,6 +885,9 @@ function renderHome(){
   '<label class="fld">模式</label>'+segHTML("mode",[["versus","對抗（兩隊）"],["coop","合作"]],h.mode)+
   '<label class="fld">總人數（不足由機器人補位並自動分隊）</label>'+segHTML("count",counts,h.count)+
   '<label class="fld">進階題目卡</label>'+segHTML("advanced",[["1","包含進階卡"],["0","不含進階卡"]],h.advanced?"1":"0")+
+  '<label class="fld">機器人難度</label>'+segHTML("botLevel",
+    [["easy","簡單"],["normal","中等"],["hard","困難"],["expert","專家"]],h.botLevel)+
+  '<p class="note">'+esc(BOT_LEVELS[h.botLevel].desc)+'</p>'+
   '<button type="button" class="btn coral home-btn" onclick="uiSolo()">開始單人測試</button>'+
   '<p class="note">對抗模式至少 4 人（每隊至少 2 人）；合作模式 2～5 人。'+
   '機器人出題會依目標位置給線索，猜測時也會在討論區給建議。</p></section>'+
@@ -835,7 +901,7 @@ function getName(id){
 }
 function uiCreate(){
   var name=getName("hostName");if(!name)return;
-  hostCreateRoom(name,{playerCount:6,botCount:0,mode:"versus",advanced:true},false);
+  hostCreateRoom(name,{playerCount:6,botCount:0,mode:"versus",advanced:true,botLevel:"normal"},false);
 }
 function uiJoin(){
   var name=getName("joinName");if(!name)return;
@@ -847,7 +913,7 @@ function uiSolo(){
   var name=(document.getElementById("hostName")||{}).value;
   name=(name||"").trim().slice(0,12)||"玩家";
   var h=client.home;
-  hostCreateRoom(name,{playerCount:h.count,botCount:h.count-1,mode:h.mode,advanced:h.advanced},true);
+  hostCreateRoom(name,{playerCount:h.count,botCount:h.count-1,mode:h.mode,advanced:h.advanced,botLevel:h.botLevel},true);
 }
 
 function meOf(v){return v.players.filter(function(p){return p.seatId===v.mySeatId;})[0]||null;}
@@ -861,7 +927,7 @@ function playerHTML(v,p,opts){
   if(isMe)badges+='<span class="badge">你</span>';
   if(isPsychic&&v.phase!=="lobby")badges+='<span class="badge psychic">出題者</span>';
   if(v.phase==="lobby"&&!p.isBot)badges+=p.ready?'<span class="badge ready">已準備</span>':'<span class="badge">未準備</span>';
-  var meta=p.isBot?"機器人補位":
+  var meta=p.isBot?("機器人補位・難度 "+botLevelLabel(v.settings)):
     '<span class="'+(p.connected?"dot-on":"dot-off")+'"></span>'+(p.connected?"已連線":"斷線（機器人託管）");
   var extra="";
   if(opts.teamBtn)extra='<button type="button" class="btn" onclick="uiTeam(\''+p.seatId+'\')">換到'+
@@ -884,6 +950,7 @@ function uiSetting(key,val){
   else if(key==="botCount")s.botCount=+val;
   else if(key==="mode")s.mode=val;
   else if(key==="advanced")s.advanced=val==="1";
+  else if(key==="botLevel")s.botLevel=botLevelOf({botLevel:val});
   if(s.mode==="coop")s.playerCount=clamp(s.playerCount,2,5);
   else s.playerCount=clamp(s.playerCount,4,12);
   s.botCount=clamp(s.botCount,0,s.playerCount-1);
@@ -907,7 +974,8 @@ function renderLobby(v){
   }
   html+='<div class="actionbar"><div class="roomline"><span>房間碼</span>'+
     '<span class="roomcode">'+esc(codeReady?client.code:"建立中…")+'</span>'+
-    '<span>'+(s.mode==="coop"?"合作模式":"對抗模式")+'・'+s.playerCount+' 人・機器人 '+s.botCount+' 位</span>'+
+    '<span>'+(s.mode==="coop"?"合作模式":"對抗模式")+'・'+s.playerCount+' 人・機器人 '+s.botCount+
+    ' 位・難度 '+botLevelLabel(s)+'</span>'+
     '<span class="grow"></span><button type="button" class="btn danger" onclick="askLeave()">離開房間</button></div>'+
     '<div class="phase"><span class="step-tag">'+(v.step==="settings"?"步驟 1／2":"步驟 2／2")+'</span>'+
     (v.step==="settings"?"房主設定":"全員準備")+'</div>'+
@@ -947,10 +1015,13 @@ function renderLobby(v){
       [["versus","對抗（兩隊）"],["coop","合作"]],s.mode)+
       '<label class="fld">總人數</label>'+settingsSeg("playerCount",counts,s.playerCount)+
       '<label class="fld">機器人數量</label>'+settingsSeg("botCount",bots,s.botCount)+
+      '<label class="fld">機器人難度（全房共用，含斷線託管）</label>'+settingsSeg("botLevel",
+      [["easy","簡單"],["normal","中等"],["hard","困難"],["expert","專家"]],botLevelOf(s))+
+      '<p class="note">'+esc(BOT_LEVELS[botLevelOf(s)].desc)+'</p>'+
       '<label class="fld">進階題目卡</label>'+settingsSeg("advanced",
       [["1","包含進階卡"],["0","不含進階卡"]],s.advanced?"1":"0")+
       '<p class="note">對抗模式 4～12 人（每隊至少 2 人，含機器人）；合作模式 2～5 人。'+
-      '真人座位 = 總人數 − 機器人。</p>';
+      '真人座位 = 總人數 − 機器人。改難度會重置全員準備狀態。</p>';
     if(v.step==="settings")
       html+='<button type="button" class="btn primary home-btn" '+
         'onclick="sendAction({type:\'step\',step:\'ready\'})">確認設定，進入準備</button>';
@@ -959,7 +1030,9 @@ function renderLobby(v){
         'onclick="sendAction({type:\'step\',step:\'settings\'})">回到設定（重置準備）</button>';
   }else{
     html+='<p class="instr">'+(s.mode==="coop"?"合作模式":"對抗模式")+'・總人數 '+s.playerCount+
-      ' 人・機器人 '+s.botCount+' 位・'+(s.advanced?"含進階卡":"不含進階卡")+'</p>'+
+      ' 人・機器人 '+s.botCount+' 位・難度 '+botLevelLabel(s)+'・'+
+      (s.advanced?"含進階卡":"不含進階卡")+'</p>'+
+      '<p class="note">'+esc(BOT_LEVELS[botLevelOf(s)].desc)+'</p>'+
       '<p class="note">設定由房主調整；房主改設定會重置全員準備狀態。</p>';
   }
   if(v.step==="ready"&&me){
@@ -1136,7 +1209,8 @@ function renderGame(v){
     (client.solo?'<span>快速單人測試</span>':'<span>房間碼</span><span class="roomcode">'+esc(client.code)+'</span>')+
     '<span>'+(coop?"合作模式・剩餘卡 "+v.cardsLeft+" 張・總分 "+v.coopScore:
       "左腦隊 "+v.scores[0]+"："+v.scores[1]+" 右腦隊")+'</span>'+
-    '<span>第 '+v.round+' 回合'+(v.sd?"・驟死回合":"")+'</span><span class="grow"></span>'+
+    '<span>第 '+v.round+' 回合'+(v.sd?"・驟死回合":"")+'・機器人難度 '+botLevelLabel(v.settings)+
+    '</span><span class="grow"></span>'+
     (isHost&&!client.solo?'<button type="button" class="btn" onclick="askLeave()">中止對局</button>':
       '<button type="button" class="btn danger" onclick="askLeave()">離開</button>')+
     '</div><div class="phase">'+esc(info.title)+'</div>'+
