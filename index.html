@@ -120,7 +120,14 @@ input[type=range]{width:100%;min-height:44px;accent-color:#c93a24}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .chip{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;
 padding:8px 15px;font-weight:700;min-height:42px}.chip:hover{border-color:var(--accent)}
+.last-action{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;
+background:var(--soft);color:var(--ink);border:1.5px solid var(--accent);border-radius:14px;
+padding:10px 14px;font-weight:700;line-height:1.55;overflow-wrap:anywhere}
+.la-label{background:var(--accent);color:var(--on-accent);border-radius:999px;
+padding:2px 11px;font-size:.85rem;font-weight:900;white-space:nowrap}
 .chat-log{max-height:240px;overflow:auto;line-height:1.6}
+.chat-time{color:var(--muted);font-size:.82rem;margin-right:6px;white-space:nowrap}
+.chat-msg.me b{color:var(--me)}
 .chat-msg{padding:6px 0;border-bottom:1px dashed var(--line)}
 .chat-msg b{color:var(--accent-d)}.chat-empty{color:var(--muted);padding:8px 0}
 .chat-form{display:flex;gap:8px;margin-top:10px}.chat-form input{flex:1;min-width:0}
@@ -444,7 +451,7 @@ function teamMembers(G,t){return G.players.filter(function(p){return p.team===t;
 function newHostState(settings){
   return {phase:"lobby",step:"settings",settings:settings,players:[],scores:[0,1],coopScore:0,
     cardsLeft:7,round:0,activeTeam:0,psychicSeatId:null,cardIdx:null,target:null,clue:"",
-    needle:50,lrChoice:null,lastResult:null,winners:null,rating:"",countdown:null,log:[],chat:[],
+    needle:50,lrChoice:null,lastResult:null,winners:null,rating:"",countdown:null,log:[],chat:[],roomChat:[],lastAction:"",
     psychicPtr:{0:0,1:0},coopPtr:0,deck:[],deckPos:0,redrawUsed:false,sd:null,botChatKey:"",gen:0,
     hostSeatId:"s1",migrationUntil:0};
 }
@@ -621,6 +628,7 @@ function viewFor(seatId){
     psychicSeatId:G.psychicSeatId,cardIdx:G.cardIdx,target:showTarget?G.target:null,
     clue:G.clue,needle:G.needle,lrChoice:G.lrChoice,lastResult:G.lastResult,
     winners:G.winners,rating:G.rating,countdown:G.countdown,log:G.log,sd:G.sd,
+    lastAction:G.lastAction||"",roomChat:G.roomChat||[],
     redrawUsed:G.redrawUsed,mySeatId:seatId,hostSeatId:G.hostSeatId||"s1",
     chat:G.chat.filter(function(m){return !me||m.team===me.team;})};
 }
@@ -685,7 +693,7 @@ function startGame(){
     G.players.push(makePlayer("bot"+(i+1),names.length?names[i%names.length]:("機器人"+(i+1)),true,team));
   }
   G.scores=[0,1];G.coopScore=0;G.cardsLeft=7;G.round=0;G.activeTeam=0;G.sd=null;
-  G.log=[];G.chat=[];G.botChatKey="";client.ui.needle=null;client.notice="";
+  G.log=[];G.chat=[];G.lastAction="";G.botChatKey="";client.ui.needle=null;client.notice="";
   G.psychicPtr={0:0,1:0};G.coopPtr=0;G.winners=null;G.rating="";G.chat=[];
   var idx=[];CARDS.forEach(function(c,i){if(G.settings.advanced||!c[7])idx.push(i);});
   G.deck=shuffle(idx);G.deckPos=0;
@@ -852,6 +860,7 @@ function submitClue(seatId,text){
   if(/^[0-9０-９.．%％\s]+$/.test(text))return false;
   G.clue=text;G.phase="guess";
   var p=playerById(G,seatId);
+  G.lastAction=(p?p.name:"出題者")+"（出題者）給了線索：「"+text+"」，換隊友猜指針位置";
   log(G,(p?p.name:"出題者")+" 的線索：「"+text+"」");
   broadcast();scheduleBots();return true;
 }
@@ -860,8 +869,9 @@ function confirmGuess(seatId){
   var p=playerById(G,seatId);if(!p||seatId===G.psychicSeatId)return;
   if(G.settings.mode!=="coop"&&p.team!==G.activeTeam)return;
   log(G,p.name+" 鎖定了指針位置。");
-  if(G.settings.mode==="coop"){reveal();}
-  else{G.phase="leftright";broadcast();scheduleBots();}
+  if(G.settings.mode==="coop"){reveal(p.name+" 鎖定了指針位置");}
+  else{G.lastAction=p.name+"（"+TEAM_NAMES[p.team]+"）鎖定了指針位置，換對手猜左右";
+    G.phase="leftright";broadcast();scheduleBots();}
 }
 function submitLR(seatId,choice){
   var G=host;if(G.phase!=="leftright")return;
@@ -869,13 +879,13 @@ function submitLR(seatId,choice){
   if(choice!=="left"&&choice!=="right")return;
   G.lrChoice=choice;
   log(G,TEAM_NAMES[p.team]+" 猜目標在指針"+(choice==="left"?"左":"右")+"邊（"+p.name+" 確認）。");
-  reveal();
+  reveal(TEAM_NAMES[p.team]+"（"+p.name+"）猜目標在指針"+(choice==="left"?"左":"右")+"邊");
 }
 function hostAcceptTarget(seatId,target){
   var G=host;if(!G||seatId!==G.psychicSeatId||G.target!=null)return;
   if(typeof target!=="number"||!(target>=0&&target<=100))return;
   G.target=target;log(G,"已向出題者同步本回合目標，接續對局。");
-  if(G.pendingReveal){G.pendingReveal=false;reveal();return;}
+  if(G.pendingReveal){G.pendingReveal=false;reveal(G.lastAction);return;}
   broadcast();scheduleBots();
 }
 function restartRoundAfterTakeover(G){
@@ -886,11 +896,14 @@ function restartRoundAfterTakeover(G){
   G.cardIdx=drawCard();G.target=Math.round((4+Math.random()*92)*10)/10;
   G.clue="";G.needle=50;G.lrChoice=null;G.lastResult=null;G.redrawUsed=false;
   G.chat=[];G.botChatKey="";G.pendingReveal=false;G.phase="clue";
+  var rp=playerById(G,G.psychicSeatId);
+  G.lastAction="出題者不在線，本回合重新開始，換 "+(rp?rp.name:"出題者")+" 出題";
   log(G,"出題者不在線，房主接手後重新開始本回合（比分不變）。");
   broadcast();scheduleBots();
 }
-function reveal(){
+function reveal(baseAction){
   var G=host;
+  if(baseAction)G.lastAction=baseAction;
   if(G.target==null){G.pendingReveal=true;
     log(G,"等待出題者同步本回合目標後揭曉…");broadcast();return;}
   var dist=circDist(G.needle,G.target),pts=zoneScore(dist);
@@ -900,6 +913,8 @@ function reveal(){
     if(pts===4){G.cardsLeft++;lrCorrect=true;}
     G.coopScore+=pts;
     G.lastResult={pts:pts,lrPts:0,dist:Math.round(dist*10)/10,extra:lrCorrect};
+    G.lastAction=(baseAction?baseAction+"；":"")+"揭曉得 "+pts+" 分"+
+      (lrCorrect?"，命中中央補 1 張卡":"")+"，目前總分 "+G.coopScore+" 分";
     log(G,"揭曉！距離 "+G.lastResult.dist+"，得 "+pts+" 分"+
       (lrCorrect?"，命中中央補 1 張卡！":"。")+"目前總分 "+G.coopScore+"。");
   }else{
@@ -913,6 +928,10 @@ function reveal(){
       G.sd.scores[1-G.activeTeam]+=lrPts;
     G.lastResult={pts:pts,lrPts:lrPts,dist:Math.round(dist*10)/10,lrCorrect:lrCorrect,
       lrBlocked:lrCorrect&&pts===4};
+    G.lastAction=(baseAction?baseAction+"；":"")+"揭曉："+TEAM_NAMES[G.activeTeam]+" 得 "+pts+" 分"+
+      (lrPts?"，"+TEAM_NAMES[1-G.activeTeam]+" 左右猜對得 1 分":
+        (G.lastResult.lrBlocked?"，對手左右猜對但命中 4 分不得分":""))+
+      "，比分 "+G.scores[0]+"："+G.scores[1];
     log(G,"揭曉！"+TEAM_NAMES[G.activeTeam]+" 得 "+pts+" 分"+
       (lrPts?"，"+TEAM_NAMES[1-G.activeTeam]+" 左右猜對得 1 分":"")+
       (G.lastResult.lrBlocked?"（命中 4 分，對手左右猜對也不得分）":"")+
@@ -937,6 +956,7 @@ function advanceAfterReveal(){
   if(G.settings.mode==="coop"){
     if(G.cardsLeft<=0){
       G.phase="over";G.rating=coopRating(G.coopScore);
+      G.lastAction=(G.lastAction?G.lastAction+"；":"")+"卡用完了，總分 "+G.coopScore+" 分";
       log(G,"卡用完了！總分 "+G.coopScore+"。"+G.rating);
       broadcast();return;
     }
@@ -951,6 +971,7 @@ function advanceAfterReveal(){
       nextTurn(G.activeTeam);return;
     }
     G.winners=[G.sd.scores[0]>G.sd.scores[1]?0:1];G.phase="over";
+    G.lastAction=(G.lastAction?G.lastAction+"；":"")+TEAM_NAMES[G.winners[0]]+" 在驟死回合獲勝";
     log(G,TEAM_NAMES[G.winners[0]]+" 在驟死回合獲勝！");
     broadcast();return;
   }
@@ -961,6 +982,8 @@ function advanceAfterReveal(){
       nextTurn(1-G.activeTeam);return;
     }
     G.winners=[G.scores[0]>G.scores[1]?0:1];G.phase="over";
+    G.lastAction=(G.lastAction?G.lastAction+"；":"")+TEAM_NAMES[G.winners[0]]+
+      " 獲勝，最終比分 "+G.scores[0]+"："+G.scores[1];
     log(G,TEAM_NAMES[G.winners[0]]+" 獲勝！最終比分 "+G.scores[0]+"："+G.scores[1]+"。");
     broadcast();return;
   }
@@ -975,7 +998,7 @@ function backToLobby(){
   cancelCountdown();
   G.players=G.players.filter(function(p){return !p.isBot;});
   G.phase="lobby";G.step="settings";G.scores=[0,1];G.coopScore=0;G.round=0;
-  G.log=[];G.botChatKey="";client.ui.needle=null;
+  G.log=[];G.lastAction="";G.botChatKey="";client.ui.needle=null;
   G.psychicSeatId=null;G.cardIdx=null;G.target=null;G.clue="";G.winners=null;G.sd=null;G.chat=[];
   G.players.forEach(function(p){p.ready=false;});
   log(G,"回到準備室。");broadcast();
@@ -1007,6 +1030,7 @@ function hostHandleAction(seatId,a){
     case "redraw":
       if(G.phase==="clue"&&seatId===G.psychicSeatId&&!G.redrawUsed){
         G.redrawUsed=true;G.cardIdx=drawCard();
+        G.lastAction=p.name+"（出題者）換了一張題目卡，還沒給線索";
         log(G,p.name+" 換了一張題目卡。");broadcast();
       }break;
     case "needle":
@@ -1025,6 +1049,15 @@ function hostHandleAction(seatId,a){
       if(canGuess||canLR){G.chat.push({team:p.team,name:p.name,text:text});
         if(G.chat.length>60)G.chat.shift();broadcast();}
       break;}
+    case "roomChat":{
+      var rtext=String(a.text||"").trim().slice(0,120);if(!rtext||p.isBot)break;
+      /* 出題者知道目標位置，本回合不可在全房間聊天室發言，避免洩漏 */
+      if(seatId===G.psychicSeatId&&
+         (G.phase==="clue"||G.phase==="guess"||G.phase==="leftright"))break;
+      if(!G.roomChat)G.roomChat=[];
+      G.roomChat.push({seatId:seatId,name:p.name,text:rtext,time:Date.now()});
+      if(G.roomChat.length>80)G.roomChat.splice(0,G.roomChat.length-80);
+      broadcast();break;}
     case "abort":if(isHost)backToLobby();break;
     case "leave":
       if(G.phase==="lobby"){
@@ -1179,6 +1212,7 @@ function becomeHost(snap,oldHostSeatId){
   var G=JSON.parse(JSON.stringify(snap));
   var meName=client.myName;
   G.hostSeatId=client.mySeatId;G.countdown=null;
+  if(!G.roomChat)G.roomChat=[];if(G.lastAction==null)G.lastAction="";
   G.migrationUntil=Date.now()+9000;
   if(G.phase==="lobby"){
     G.players=G.players.filter(function(q){return q.seatId!==oldHostSeatId;});
@@ -1516,6 +1550,54 @@ function uiSetting(key,val){
   sendAction({type:"settings",settings:s});
 }
 function uiTeam(seatId){sendAction({type:"team",seatId:seatId});}
+
+function chatTime(t){
+  try{return new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false});}
+  catch(e){return "";}
+}
+function lastActionHTML(v){
+  return v.lastAction?'<div class="last-action" role="status">'+
+    '<span class="la-label">上一位玩家行動</span><span>'+esc(v.lastAction)+'</span></div>':"";
+}
+function roomChatHTML(v){
+  var me=meOf(v);
+  var locked=me&&me.seatId===v.psychicSeatId&&
+    (v.phase==="clue"||v.phase==="guess"||v.phase==="leftright");
+  var html='<section class="card"><h2>玩家聊天室（全房間）</h2>'+
+    '<div class="chat-log" id="roomChatLog" onscroll="uiRoomChatScroll(this)">';
+  var msgs=v.roomChat||[];
+  if(!msgs.length)html+='<div class="chat-empty">尚無訊息，在下方打字和全房間玩家聊天。</div>';
+  msgs.forEach(function(m){
+    var mine=m.seatId===v.mySeatId;
+    html+='<div class="chat-msg'+(mine?" me":"")+'"><span class="chat-time">'+
+      esc(chatTime(m.time))+'</span><b>'+esc(m.name)+(mine?"（你）":"")+'：</b>'+
+      esc(m.text)+'</div>';
+  });
+  html+='</div>';
+  if(locked)
+    html+='<p class="note">你是本回合出題者，知道目標位置，揭曉前不可在聊天室發言，'+
+      '避免洩漏；揭曉後就可以聊。</p>';
+  else
+    html+='<div class="chat-form"><input type="text" id="roomChatInput" maxlength="120" '+
+      'placeholder="和全房間玩家聊天…" '+
+      'onkeydown="if(event.key===\'Enter\'){event.preventDefault();uiRoomChat();}">'+
+      '<button type="button" class="btn primary" onclick="uiRoomChat()">送出</button></div>'+
+      (v.phase==="lobby"?"":'<p class="note">全房間都看得到；猜測討論請用隊內討論，別在這裡洩漏想法給對手。</p>');
+  return html+'</section>';
+}
+function uiRoomChatScroll(el){
+  client.ui.roomChatStick=el.scrollHeight-el.scrollTop-el.clientHeight<40;
+}
+function scrollRoomChat(){
+  var el=document.getElementById("roomChatLog");
+  if(el&&client.ui.roomChatStick!==false)el.scrollTop=el.scrollHeight;
+}
+function uiRoomChat(){
+  var el=document.getElementById("roomChatInput");if(!el)return;
+  var text=el.value.trim();if(!text)return;
+  el.value="";client.ui.roomChatStick=true;
+  sendAction({type:"roomChat",text:text});
+}
 function renderLobby(v){
   var isHost=client.mode==="host",s=v.settings,me=meOf(v);
   var hs=v.players.filter(function(p){return !p.isBot;});
@@ -1609,7 +1691,9 @@ function renderLobby(v){
   html+='<section class="card"><h2>紀錄</h2><div class="log">'+
     v.log.map(function(m){return '<div>'+esc(m)+'</div>';}).join("")+'</div></section>';
   html+='</div></div>';
+  html+=roomChatHTML(v);
   document.getElementById("app").innerHTML=html;
+  scrollRoomChat();
 }
 function teamsValidClient(v){
   var hs=v.players.filter(function(p){return !p.isBot;});
@@ -1820,6 +1904,7 @@ function renderGame(v){
     (hasBotsIn(v)?'<span>機器人難度 '+botLevelLabel(v.settings)+'・速度 '+
       botSpeedLabel(v.settings)+'</span>':"")+
     '</div></div></div>';
+  html+=lastActionHTML(v);
   if(v.phase==="over")
     html+='<section class="card winner-banner"><div class="big">'+esc(info.title)+'</div>'+
       '<p class="instr">'+esc(info.instr)+'</p></section>';
@@ -1933,9 +2018,11 @@ function renderGame(v){
     v.log.map(function(m){return '<div>'+esc(m)+'</div>';}).join("")+'</div></section>';
   html+='<section class="card">'+rulesHTML()+'</section>';
   html+='</div></div>';
+  html+=roomChatHTML(v);
   document.getElementById("app").innerHTML=html;
   bindDial(canGuess);
   var cl=document.getElementById("chatLog");if(cl)cl.scrollTop=cl.scrollHeight;
+  scrollRoomChat();
   var ci=document.getElementById("clueInput");
   var fk=v.round+"-"+v.cardIdx;
   if(ci&&client.ui.clueFocusKey!==fk){client.ui.clueFocusKey=fk;ci.focus();}
@@ -1979,7 +2066,7 @@ function render(){
   updateNoteBox(v.phase);
   /* 保留輸入中的文字，避免廣播重繪洗掉 */
   var keep={};
-  ["clueInput","chatInput"].forEach(function(id){
+  ["clueInput","chatInput","roomChatInput"].forEach(function(id){
     var el=document.getElementById(id);
     if(el&&document.activeElement===el)keep[id]=el.value;
   });
