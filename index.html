@@ -1943,9 +1943,9 @@ function renderGame(v){
       '<div class="clue">「'+esc(v.clue)+'」</div></div>';
   else if(v.phase==="clue"&&iAmPsychic&&card){
     var sugg=shuffle([card[2],card[3],card[4],card[5],card[6]].slice());
-    html+='<div class="clue-box"><div class="small muted">目標區只有你看得到・想不到可點選範例線索（機器人隊友也看得懂）</div>'+
+    html+='<div class="clue-box"><div class="small muted">目標區只有你看得到・想不到可點範例線索填入（可修改後再送出，機器人隊友也看得懂）</div>'+
       '<div class="chips" style="justify-content:center">'+sugg.map(function(s){
-        return '<button type="button" class="chip" onclick="uiClueText(this.textContent)">'+esc(s)+'</button>';
+        return '<button type="button" class="chip" onclick="uiFillClue(this.textContent)">'+esc(s)+'</button>';
       }).join("")+'</div></div>';
   }
   if(canGuess){
@@ -2026,6 +2026,14 @@ function renderGame(v){
   var ci=document.getElementById("clueInput");
   var fk=v.round+"-"+v.cardIdx;
   if(ci&&client.ui.clueFocusKey!==fk){client.ui.clueFocusKey=fk;ci.focus();}
+}
+function uiFillClue(text){
+  /* 點範例線索只填入輸入框，不送出；玩家可修改後按「送出線索」才送出 */
+  var el=document.getElementById("clueInput");if(!el)return;
+  el.value=String(text||"").trim();
+  var err=document.getElementById("clueErr");if(err)err.textContent="";
+  el.focus();
+  try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}
 }
 function uiClue(){
   var el=document.getElementById("clueInput");
