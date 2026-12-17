@@ -3,57 +3,72 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
+<script>
+(function(){var t="light";try{var q=new URLSearchParams(location.search).get("theme");
+if(q==="light"||q==="dark"){t=q;try{localStorage.setItem("bg-theme",t);}catch(e){}}
+else{var v=localStorage.getItem("bg-theme");if(v==="light"||v==="dark")t=v;}}catch(e){}
+document.documentElement.setAttribute("data-theme",t);
+var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",t);})();
+</script>
 <link rel="icon" href="data:,">
 <title>心靈共感</title>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f8;--panel:#fff;--panel2:#f4f6fc;--ink:#1d2440;--muted:#46506e;--line:#ccd3e8;
---accent:#3949ab;--accent-d:#283593;--soft:#e3e7f7;--coral:#e64a35;--teal:#00897b;--amber:#ef8f00;
---red:#c62828;--shadow:0 2px 12px rgba(40,53,147,.14);--sticky:rgba(255,255,255,.97)}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1120;--panel:#171d33;--panel2:#1e2745;--ink:#e9ecfa;
---muted:#bcc6e2;--line:#323d63;--accent:#7986cb;--accent-d:#c5cae9;--soft:#232c4f;--coral:#ff8a75;
---teal:#4db6ac;--amber:#ffb300;--red:#ef9a9a;--shadow:0 2px 12px rgba(0,0,0,.5);--sticky:rgba(23,29,51,.97)}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+/* 主題：淺色=白底黑字、深色=黑底白字；跟總站共用 localStorage 鍵 bg-theme */
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--panel2:#f2f4fa;--ink:#111;--muted:#3d465e;--line:#c3cbdf;
+--accent:#3949ab;--accent-d:#283593;--on-accent:#fff;--soft:#e6eaf7;--coral:#c93a24;--on-coral:#fff;
+--teal:#00796b;--amber:#b26a00;--red:#b71c1c;--me:#8a5a00;--gold-text:#8a5a00;
+--team0:#3949ab;--team1:#c93a24;--err-bg:#fdecea;--err-ink:#8e1414;--err-line:#e8a49d;
+--badge-ready-bg:#d9f0d9;--badge-ready-ink:#14532d;--badge-psy-bg:#ffe0b2;--badge-psy-ink:#6d4200;
+--pill-bg:#fff8e1;--pill-ink:#111;--pill-sub:#4a4230;--pill-line:#d9a400;
+--shadow:0 2px 12px rgba(17,17,17,.14);--sticky:#fff;--wave1:#b26a00;--wave2:#00796b}
+html[data-theme="dark"]{color-scheme:dark;--bg:#000;--panel:#101018;--panel2:#1a1a26;--ink:#fff;--muted:#d8dbe8;--line:#43435a;
+--accent:#8f9bf0;--accent-d:#c5cae9;--on-accent:#0b0e1a;--soft:#1e2438;--coral:#ff8a75;--on-coral:#2a0e08;
+--teal:#4db6ac;--amber:#ffb300;--red:#ff9e9e;--me:#ffd54f;--gold-text:#ffd54f;
+--team0:#aab4f5;--team1:#ff9d8a;--err-bg:#3d1a24;--err-ink:#ffd7dc;--err-line:#8a3a50;
+--badge-ready-bg:#1e3d26;--badge-ready-ink:#b9e7c0;--badge-psy-bg:#4a3510;--badge-psy-ink:#ffd98a;
+--pill-bg:#1a1a26;--pill-ink:#fff;--pill-sub:#d8dbe8;--pill-line:#8a6d00;
+--shadow:0 2px 12px rgba(0,0,0,.65);--sticky:#101018;--wave1:#ffd54f;--wave2:#80deea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}html,body{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);
 font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
 padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button,input,select,summary{min-height:2.25rem;font:inherit}button{cursor:pointer}
-.wrap{max-width:1120px;margin:0 auto;padding:12px 12px 44px}
-.wrap.in-room{padding-top:52px}
+.wrap{max-width:1120px;margin:0 auto;padding:56px 12px 20px}
+.wrap.in-room{padding-top:56px}
 .top-actions{position:fixed;top:max(8px,env(safe-area-inset-top,0px));right:10px;z-index:90;display:flex;gap:6px}
-.mini-btn{border:1px solid var(--line);background:var(--sticky);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:700;min-height:32px;line-height:1.2;box-shadow:var(--shadow)}
+.mini-btn{border:1.5px solid var(--line);background:var(--sticky);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:700;min-height:32px;line-height:1.2;box-shadow:var(--shadow)}
 .mini-btn.danger{color:var(--red);border-color:var(--red)}
 .copy-btn{border:1px solid var(--line);background:var(--panel2);color:var(--accent-d);border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:700;min-height:30px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:210;background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 .toast[hidden]{display:none}
 .concept-btn{background:none;border:0;color:var(--ink);text-align:left;padding:4px 2px;cursor:pointer;font-family:inherit;font-weight:900;font-size:inherit;min-height:0}
 .concept-btn:hover{text-decoration:underline dotted}
-@media(max-width:640px){.wrap{padding:10px 10px 40px}.wrap.in-room{padding-top:50px}.card{padding:14px 12px}.actionbar{padding:10px 12px}.roomline{font-size:.82rem;gap:7px}.roomcode{font-size:1.1rem;letter-spacing:.18em}.phase{font-size:1.08rem}.seg button{min-width:44px;padding:8px 3px;font-size:.92rem}.player{padding:9px 10px;gap:9px}.pdot{width:38px;height:38px;flex-basis:38px}.lr-btns{gap:9px}.btn.big{padding:12px 18px}.chat-log{max-height:190px}.log{max-height:200px}}
+@media(max-width:640px){.wrap{padding:54px 10px 18px}.wrap.in-room{padding-top:54px}.mini-btn{padding:4px 8px;font-size:.74rem}.card{padding:14px 12px}.actionbar{padding:10px 12px}.roomline{font-size:.82rem;gap:7px}.roomcode{font-size:1.1rem;letter-spacing:.18em}.phase{font-size:1.08rem}.seg button{min-width:44px;padding:8px 3px;font-size:.92rem}.player{padding:9px 10px;gap:9px}.pdot{width:38px;height:38px;flex-basis:38px}.lr-btns{gap:9px}.btn.big{padding:12px 18px}.chat-log{max-height:190px}.log{max-height:200px}}
 @media(min-width:1024px){.wrap{padding-left:20px;padding-right:20px}.dial-wrap{max-width:820px}}
 h1,h2,h3{font-family:"Noto Serif TC",serif;margin:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-top:14px}
 .card>h2{font-size:1.15rem;margin-bottom:10px}.muted{color:var(--muted)}.small{font-size:.86rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--accent);
 background:var(--panel);color:var(--accent-d);border-radius:12px;padding:9px 16px;font-weight:700;min-height:44px}
-.btn.primary{background:var(--accent);color:#fff}.btn.coral{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.primary{background:var(--accent);color:var(--on-accent)}.btn.coral{background:var(--coral);border-color:var(--coral);color:var(--on-coral)}
 .btn.danger{border-color:var(--red);color:var(--red)}.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.big{font-size:1.1rem;padding:13px 24px;border-radius:14px}
-@media(prefers-color-scheme:dark){.btn.primary{color:#10162e}}
 input[type=text]{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;
 background:var(--panel2);color:var(--ink);font-size:1.05rem;min-height:48px}
 label.fld{display:block;font-weight:700;margin:12px 0 6px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1 1 auto;min-width:0}
-.err{background:#fdecea;color:#8e1414;border:1px solid #f3b8b3;border-radius:12px;padding:11px 14px;margin-top:14px;font-weight:700}
-@media(prefers-color-scheme:dark){.err{background:#3d1a24;color:#ffcdd2;border-color:#7a3049}}
+.err{background:var(--err-bg);color:var(--err-ink);border:1px solid var(--err-line);border-radius:12px;padding:11px 14px;margin-top:14px;font-weight:700}
 .notice{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-top:14px;font-weight:700;line-height:1.6}
 .note{color:var(--muted);font-size:.88rem;line-height:1.65;margin:12px 0 0}
-.banner{margin-top:6px;border-radius:18px;color:#fff;padding:24px 26px 18px;position:relative;overflow:hidden;
-background:linear-gradient(115deg,#1a237e 0%,#3949ab 48%,#00838f 78%,#e64a35 130%);box-shadow:var(--shadow)}
-.banner h1{font-size:2.35rem;letter-spacing:.12em;color:#fff}.banner p{margin:9px 0 0;line-height:1.7;color:#e3e7fb;max-width:680px}
+.banner{margin-top:6px;border-radius:18px;color:var(--ink);background:var(--panel);
+border:1.5px solid var(--line);padding:24px 26px 18px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.banner h1{font-size:2.35rem;letter-spacing:.12em;color:var(--ink)}.banner p{margin:9px 0 0;line-height:1.7;color:var(--muted);max-width:680px}
 .banner .wave{display:block;width:100%;height:44px;margin-top:10px}
+.banner .wave path:first-child{stroke:var(--wave1)}.banner .wave path:last-child{stroke:var(--wave2)}
 @media(max-width:640px){.banner h1{font-size:1.9rem}.banner{padding:20px 18px 14px}}
 .home-grid,.room-grid,.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
 .room-grid{grid-template-columns:1.25fr .95fr}.game-grid{grid-template-columns:1.15fr .85fr}
@@ -61,8 +76,7 @@ background:linear-gradient(115deg,#1a237e 0%,#3949ab 48%,#00838f 78%,#e64a35 130
 .seg{display:flex;gap:7px;flex-wrap:wrap}
 .seg button{flex:1 1 0;min-width:52px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);
 border-radius:12px;padding:9px 5px;font-weight:700;min-height:46px}
-.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-@media(prefers-color-scheme:dark){.seg button.on{color:#10162e}}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .home-btn{width:100%;margin-top:14px;min-height:52px;font-size:1.05rem}
 .code-input{text-transform:uppercase;letter-spacing:.35em;font-weight:900;text-align:center;font-size:1.3rem}
 details.rules summary{font-weight:900;font-size:1.1rem;cursor:pointer;padding:6px 0;font-family:"Noto Serif TC",serif}
@@ -75,7 +89,7 @@ border-radius:16px;box-shadow:var(--shadow);padding:12px 16px;margin-top:6px;bac
 .instr{line-height:1.65;margin-top:3px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .countdown{font-size:1.25rem;font-weight:900;color:var(--accent-d);text-align:center;background:var(--soft);
 border-radius:12px;padding:13px;margin-bottom:12px}
-.step-tag{display:inline-block;background:var(--accent);color:#fff;border-radius:8px;font-size:.8rem;
+.step-tag{display:inline-block;background:var(--accent);color:var(--on-accent);border-radius:8px;font-size:.8rem;
 padding:2px 9px;margin-right:8px;vertical-align:2px;font-family:"Noto Sans TC",sans-serif}
 .player{display:flex;gap:11px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);
 border-radius:14px;margin-top:9px;background:var(--panel2)}
@@ -85,15 +99,13 @@ border-radius:14px;margin-top:9px;background:var(--panel2)}
 color:#fff;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.65)}
 .pname{font-weight:900}.badge{display:inline-block;background:var(--soft);color:var(--accent-d);border-radius:999px;
 font-size:.74rem;font-weight:700;padding:2px 9px;margin-left:6px;vertical-align:2px}
-.badge.ready{background:#d9f0d9;color:#1b5e20}.badge.psychic{background:#ffe0b2;color:#7a4a00}
-@media(prefers-color-scheme:dark){.badge.ready{background:#23402a;color:#a5d6a7}.badge.psychic{background:#4a3510;color:#ffcc80}}
+.badge.ready{background:var(--badge-ready-bg);color:var(--badge-ready-ink)}.badge.psychic{background:var(--badge-psy-bg);color:var(--badge-psy-ink)}
 .pmeta{color:var(--muted);font-size:.89rem;line-height:1.55;margin-top:2px}
 .dot-on,.dot-off{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .dot-on{background:#43a047}.dot-off{background:#c62828}
 .team-head{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
 .team-head h3{font-size:1.05rem}.score{font-size:1.7rem;font-weight:900}
-.team0{color:#3949ab}.team1{color:#e64a35}
-@media(prefers-color-scheme:dark){.team0{color:#9fa8da}.team1{color:#ff8a75}}
+.team0{color:var(--team0)}.team1{color:var(--team1)}
 .dial-card{padding:10px 10px 14px}.dial-wrap{max-width:760px;margin:0 auto}
 .dial-wrap svg{display:block;width:100%;height:auto;touch-action:none}
 .dial-wrap.draggable svg{cursor:grab}.dial-wrap.draggable svg:active{cursor:grabbing}
@@ -104,14 +116,14 @@ font-size:.78rem;color:var(--muted);font-weight:700;letter-spacing:.2em}
 .clue-box{text-align:center;background:var(--soft);border:1.5px dashed var(--accent);border-radius:14px;
 padding:13px;margin:12px auto 0;max-width:760px}
 .clue-box .clue{font-family:"Noto Serif TC",serif;font-size:1.65rem;font-weight:900;letter-spacing:.08em}
-input[type=range]{width:100%;min-height:44px;accent-color:var(--coral)}
+input[type=range]{width:100%;min-height:44px;accent-color:#c93a24}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .chip{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;
 padding:8px 15px;font-weight:700;min-height:42px}.chip:hover{border-color:var(--accent)}
 .chat-log{max-height:240px;overflow:auto;line-height:1.6}
 .chat-msg{padding:6px 0;border-bottom:1px dashed var(--line)}
 .chat-msg b{color:var(--accent-d)}.chat-empty{color:var(--muted);padding:8px 0}
-.chat-form{display:flex;gap:8px;margin-top:10px}.chat-form input{flex:1}
+.chat-form{display:flex;gap:8px;margin-top:10px}.chat-form input{flex:1;min-width:0}
 .log{line-height:1.7;font-size:.94rem;max-height:250px;overflow:auto}
 .log div{padding:3px 0;border-bottom:1px dashed var(--line)}.log div:last-child{border-bottom:0}
 .winner-banner{text-align:center;background:var(--soft)}
@@ -119,24 +131,23 @@ padding:8px 15px;font-weight:700;min-height:42px}.chip:hover{border-color:var(--
 .lr-btns{display:flex;gap:12px}.lr-btns .btn{flex:1;min-height:60px;font-size:1.15rem}
 
 .scout-status{display:flex;gap:10px;align-items:stretch;margin-top:2px}
-.round-box{background:#141a33;color:#fff;border-radius:16px;padding:10px 14px;text-align:center;
+.round-box{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;text-align:center;
 min-width:78px;display:flex;flex-direction:column;justify-content:center}
-.round-box .rl{font-size:.78rem;letter-spacing:.25em;color:#c5cae9}
+.round-box .rl{font-size:.78rem;letter-spacing:.25em;color:var(--muted)}
 .round-box .rn{font-size:1.55rem;font-weight:900;line-height:1.15}
-.round-box .rn small{font-size:.85rem;color:#ffd54f}
-.status-main{flex:1;background:#1d2447;color:#fff;border-radius:16px;padding:12px 18px;min-width:0}
-.status-main .phase{color:#ffd54f;margin-top:0}
-.status-main .instr{color:#e8ebfb}
-.status-main .roomline{color:#b9c2e8;margin-top:6px}
-.status-main .roomcode{color:#fff}
-.status-main .copy-btn{background:#2a3468;color:#fff;border-color:#46539b}
+.round-box .rn small{font-size:.85rem;color:var(--gold-text)}
+.status-main{flex:1;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:12px 18px;min-width:0}
+.status-main .phase{color:var(--accent-d);margin-top:0}
+.status-main .instr{color:var(--ink)}
+.status-main .roomline{color:var(--muted);margin-top:6px}
+.status-main .roomcode{color:var(--accent-d)}
 .table-grid{display:grid;grid-template-columns:250px minmax(0,1fr) 250px;gap:14px;
 grid-template-areas:"players center actions";align-items:start;margin-top:14px}
-.players-col{grid-area:players}.center-col{grid-area:center;min-width:0}.actions-col{grid-area:actions}
+.players-col{grid-area:players;min-width:0}.center-col{grid-area:center;min-width:0}.actions-col{grid-area:actions;min-width:0}
 .player-row{padding:9px 4px;border-bottom:1px dashed var(--line)}
 .player-row:last-child{border-bottom:0}
-.player-top{display:flex;align-items:center;gap:9px}
-.score-pill{background:#111;color:#fff;border-radius:999px;padding:6px 14px;font-weight:900;
+.player-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.score-pill{background:#111;color:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:900;
 font-size:1.02rem;letter-spacing:.06em;white-space:nowrap}
 .score-pill small{color:#ffd54f;font-size:.78rem}
 .player-row .pname{margin:6px 0 0 51px}
@@ -145,31 +156,30 @@ font-size:1.02rem;letter-spacing:.06em;white-space:nowrap}
 border-radius:999px;padding:10px 20px;font-weight:700;text-align:center;box-shadow:var(--shadow);
 max-width:640px;margin:0 auto 12px;line-height:1.5}
 .action-pill{display:flex;gap:12px;align-items:center;width:100%;text-align:left;
-background:#fff8e1;color:#1d2440;border:2px solid #ffd54f;border-radius:999px;
+background:var(--pill-bg);color:var(--pill-ink);border:2px solid var(--pill-line);border-radius:24px;
 padding:13px 18px;margin-bottom:12px;box-shadow:var(--shadow);min-height:64px}
+.action-pill>span:last-child{min-width:0}
 .action-pill .at{font-weight:900;font-size:1.08rem;line-height:1.25}
-.action-pill .ad{font-size:.82rem;color:#5d6785;line-height:1.4}
+.action-pill .ad{font-size:.82rem;color:var(--pill-sub);line-height:1.4}
 .action-icon{flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:#3949ab;color:#fff;
 display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem}
-.action-pill.coral{border-color:#ffab91}.action-pill.coral .action-icon{background:#e64a35}
-.action-pill.teal{border-color:#80cbc4}.action-pill.teal .action-icon{background:#00897b}
+.action-pill.coral{border-color:#e07a5f}.action-pill.coral .action-icon{background:#c93a24}
+.action-pill.teal{border-color:#4db6ac}.action-pill.teal .action-icon{background:#00796b}
 .action-pill:disabled{opacity:.5;cursor:not-allowed}
-@media(prefers-color-scheme:dark){.action-pill{background:#232c4f;color:#e9ecfa}
-.action-pill .ad{color:#bcc6e2}}
 .actions-col .card{margin-top:0}
-.bottom-hand{margin-top:14px;background:#1d2447;color:#fff;border-radius:18px;
+.bottom-hand{margin-top:14px;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;
 padding:16px 18px 18px;box-shadow:var(--shadow)}
 .bottom-hand .bh-head{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;
 font-weight:900;font-size:1.05rem;text-align:center}
-.bh-chip{background:#ffd54f;color:#1d2440;border-radius:999px;padding:2px 12px;font-size:.85rem}
+.bh-chip{background:#ffd54f;color:#111;border:1px solid #d9a400;border-radius:999px;padding:2px 12px;font-size:.85rem}
 .big-topic{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;
-margin-top:14px;width:100%;background:none;border:0;color:#fff;cursor:pointer;padding:0}
-.big-topic .bt-card{background:var(--panel);color:var(--ink);border-radius:16px;padding:20px 12px;
+margin-top:14px;width:100%;background:none;border:0;color:var(--ink);cursor:pointer;padding:0}
+.big-topic .bt-card{background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:20px 12px;min-width:0;overflow-wrap:anywhere;
 font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(1.4rem,4.5vw,2.1rem);text-align:center;
 box-shadow:var(--shadow)}
 .big-topic .bt-card small{display:block;font-family:"Noto Sans TC",sans-serif;font-size:.78rem;
 color:var(--muted);letter-spacing:.25em;margin-bottom:6px}
-.bt-arrow{font-size:1.6rem;color:#ffd54f;font-weight:900}
+.bt-arrow{font-size:1.6rem;color:var(--gold-text);font-weight:900}
 @media(max-width:980px){.table-grid{grid-template-columns:1fr;
 grid-template-areas:"center" "actions" "players"}
 .players-col .card{margin-top:0}}
@@ -184,10 +194,38 @@ box-shadow:var(--shadow);padding:22px;max-width:440px;width:100%}
 .confirm-box h2{font-size:1.3rem;margin-bottom:10px}
 .confirm-box p{line-height:1.7;margin:0 0 18px;color:var(--muted)}
 .confirm-actions{display:flex;gap:10px;flex-wrap:wrap}.confirm-actions .btn{flex:1 1 140px}
+.pname.me{color:var(--me)}
+.phase,.instr,.pname,.pmeta,.roomline,.msg-bubble,.concept-btn,.chat-msg,.log div,
+details.rules li,.notice,.err,.clue-box .clue{overflow-wrap:anywhere}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+.note-wrap{padding-top:0;padding-bottom:max(44px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.note-wrap[hidden]{display:none}
+.note-card{margin-top:0}
+.note-card textarea{width:100%;min-height:104px;resize:vertical;padding:12px 13px;margin-top:10px;
+border:1.5px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);
+font:inherit;font-size:1rem;line-height:1.65}
+@media(orientation:landscape) and (max-height:540px){
+.wrap{max-width:1280px;padding:50px 10px 14px}.wrap.in-room{padding-top:50px}
+.mini-btn{min-height:30px;padding:3px 8px}
+.banner{padding:14px 20px 10px}.banner h1{font-size:1.7rem}.banner .wave{height:26px}
+.card{padding:12px;margin-top:10px}
+.table-grid{grid-template-columns:215px minmax(0,1fr) 235px;
+grid-template-areas:"players center actions";gap:10px}
+.dial-wrap{max-width:440px}.concepts{max-width:440px}
+.scout-status{gap:8px}.status-main{padding:9px 14px}.round-box{min-width:66px;padding:7px 10px}
+.home-grid,.room-grid,.game-grid{grid-template-columns:1fr 1fr}
+.action-pill{min-height:56px;padding:10px 14px}
+.bottom-hand{padding:12px 14px}.big-topic .bt-card{padding:12px 10px}
+.chat-log{max-height:150px}.log{max-height:160px}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<div class="wrap note-wrap" id="noteWrap" hidden>
+<section class="card note-card"><h2>我的筆記</h2>
+<p class="note" style="margin-top:4px">私人空白筆記，只有自己看得到；下一局自動清除。</p>
+<textarea id="myNote" rows="4" placeholder="在這裡打自己的筆記…例如每回合的線索與猜測"></textarea>
+</section></div>
 <div class="toast" id="toast" hidden></div>
 <div class="confirm-overlay" id="infoOverlay" hidden><div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="infoTitle"><h2 id="infoTitle">題目卡說明</h2><div id="infoBody" style="line-height:1.75"></div><div class="confirm-actions" style="margin-top:16px"><button type="button" class="btn primary" onclick="closeCardInfo()">知道了</button></div></div></div>
 <div class="confirm-overlay" id="confirmOverlay" hidden>
@@ -1251,13 +1289,32 @@ function copyBtnsHTML(){
   return '<button type="button" class="copy-btn" onclick="uiCopyCode()">複製房間碼</button>'+
     '<button type="button" class="copy-btn" onclick="uiCopyInvite()">複製邀請連結</button>';
 }
+function currentTheme(){
+  return document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";}
+function setTheme(t,write){
+  document.documentElement.setAttribute("data-theme",t);
+  var m=document.querySelector('meta[name="color-scheme"]');
+  if(m)m.setAttribute("content",t);
+  if(write)try{localStorage.setItem("bg-theme",t);}catch(e){}
+}
+function uiToggleTheme(){
+  setTheme(currentTheme()==="dark"?"light":"dark",true);render();}
+try{window.addEventListener("storage",function(e){
+  if(e.key==="bg-theme"&&(e.newValue==="light"||e.newValue==="dark")&&
+     e.newValue!==currentTheme()){setTheme(e.newValue,false);render();}
+});}catch(e){}
+function themeBtnHTML(){
+  return '<button type="button" class="mini-btn" onclick="uiToggleTheme()" '+
+    'aria-label="切換淺色或深色主題">'+
+    (currentTheme()==="dark"?"☀ 淺色主題":"☾ 深色主題")+'</button>';
+}
 function topActionsHTML(v){
   var isHost=client.mode==="host";
-  var h='<div class="top-actions">';
-  if(isHost&&!client.solo&&v.phase!=="lobby")
+  var h='<div class="top-actions">'+themeBtnHTML();
+  if(v&&isHost&&!client.solo&&v.phase!=="lobby")
     h+='<button type="button" class="mini-btn" onclick="askAbort()">中止遊戲</button>';
-  h+='<button type="button" class="mini-btn danger" onclick="askLeave()">離開房間</button></div>';
-  return h;
+  if(v)h+='<button type="button" class="mini-btn danger" onclick="askLeave()">離開房間</button>';
+  return h+'</div>';
 }
 function noticeHTML(){
   return client.notice?'<div class="notice">'+esc(client.notice)+'</div>':"";
@@ -1315,7 +1372,9 @@ function rulesHTML(){
   '全真人對局不顯示機器人難度與速度。</li>'+
   '<li><b>連線：</b>切到背景或其他分頁不會顯示斷線或被踢，回前景自動同步最新狀態。'+
   '房主離線時由最早加入的在線玩家自動接手主持，其他玩家不用重新加入、遊戲繼續。'+
-  '離線玩家由機器人託管，用相同名字與房間碼可回來。房間碼旁可複製房間碼或邀請連結。</li></ul></details>';
+  '離線玩家由機器人託管，用相同名字與房間碼可回來。房間碼旁可複製房間碼或邀請連結。</li>'+
+  '<li><b>主題與筆記：</b>淺色主題是白底黑字、深色主題是黑底白字，跟總站的選擇一致，'+
+  '右上角按鈕可隨時切換。對局畫面下方有私人空白筆記可自己打字，下一局自動清除。</li></ul></details>';
 }
 function segHTML(name,options,current){
   return '<div class="seg" role="group">'+options.map(function(o){
@@ -1336,7 +1395,7 @@ function homeSet(key,val){
 function renderHome(){
   var h=client.home;
   var counts=[];for(var i=2;i<=12;i++)counts.push([i,i+" 人"]);
-  var html=bannerHTML();
+  var html=topActionsHTML(null)+bannerHTML();
   if(client.error)html+='<div class="err">'+esc(client.error)+'</div>';
   if(client.joining)html+='<div class="notice">正在加入房間 '+esc(client.code)+' …</div>';
   html+='<div class="home-grid">'+
@@ -1707,7 +1766,7 @@ function playerRowHTML(v,p){
       ';box-shadow:0 0 0 3px #ffd54f':"")+'">'+esc(p.name.slice(0,1))+'</div>'+
     '<span class="score-pill"'+(isMe?' style="box-shadow:0 0 0 2.5px #ffd54f"':"")+'>'+
     score+' <small>'+esc(status)+'</small></span></div>'+
-    '<div class="pname"'+(isMe?' style="color:#b8860b"':"")+'>'+esc(p.name)+
+    '<div class="pname'+(isMe?" me":"")+'">'+esc(p.name)+
     (isMe?"（你）":"")+(p.isBot?"（機器人）":"")+badges+'</div>'+
     '<div class="pmeta">'+esc(meta)+'</div></div>';
 }
@@ -1829,7 +1888,7 @@ function renderGame(v){
       '<span class="bt-card"><small>◀ 左端</small>'+esc(card[0])+'</span>'+
       '<span class="bt-arrow">⇄</span>'+
       '<span class="bt-card"><small>右端 ▶</small>'+esc(card[1])+'</span></button>'+
-      '<p style="text-align:center;margin:10px 0 0;color:#c5cae9" class="small">點大卡可看計分與線索規則</p></div>';
+      '<p style="text-align:center;margin:10px 0 0" class="small muted">點大卡可看計分與線索規則</p></div>';
   }
   html+='<div class="game-grid"><div><section class="card"><h2>隊內討論'+
     (coop?"":"（僅同隊可見）")+'</h2><div class="chat-log" id="chatLog">';
@@ -1874,12 +1933,26 @@ function uiChat(){
   var text=el.value.trim();if(!text)return;
   el.value="";sendAction({type:"chat",text:text});
 }
+function updateNoteBox(phase){
+  var wrap=document.getElementById("noteWrap"),ta=document.getElementById("myNote");
+  if(!wrap||!ta)return;
+  var prev=client.ui.notePhase;
+  /* 新的一局開始（從首頁/準備室進入對局）就清掉上一場筆記 */
+  if(phase&&phase!=="lobby"&&prev!==phase&&
+     (prev==="lobby"||prev==="home"||prev==null)&&client.ui.noteHadGame)
+    ta.value="";
+  if(phase&&phase!=="lobby")client.ui.noteHadGame=true;
+  if(phase==="home"){ta.value="";client.ui.noteHadGame=false;}
+  client.ui.notePhase=phase;
+  wrap.hidden=!phase||phase==="home";
+}
 function render(){
   if(client.ui.dragging)return;
   var app=document.getElementById("app");
-  if(!client.mode||!client.view){app.className="wrap";renderHome();return;}
+  if(!client.mode||!client.view){app.className="wrap";updateNoteBox("home");renderHome();return;}
   app.className="wrap in-room";
   var v=client.view;
+  updateNoteBox(v.phase);
   /* 保留輸入中的文字，避免廣播重繪洗掉 */
   var keep={};
   ["clueInput","chatInput"].forEach(function(id){
