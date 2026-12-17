@@ -412,7 +412,7 @@ var BOT_LEVELS={
 };
 function botLevelOf(s){return BOT_LEVELS[s&&s.botLevel]?s.botLevel:"normal";}
 function botLevelLabel(s){return BOT_LEVELS[botLevelOf(s)].label;}
-var BOT_SPEEDS={slow:{label:"慢",factor:2},normal:{label:"中",factor:1},fast:{label:"快",factor:0.4}};
+var BOT_SPEEDS={xslow:{label:"超慢 3倍",factor:3},slow:{label:"慢 2倍",factor:2},normal:{label:"中 1倍",factor:1},fast:{label:"快 0.5倍",factor:0.5}};
 function botSpeedOf(s){return BOT_SPEEDS[s&&s.botSpeed]?s.botSpeed:"normal";}
 function botSpeedLabel(s){return BOT_SPEEDS[botSpeedOf(s)].label;}
 function botSpeedFactor(G){return BOT_SPEEDS[botSpeedOf(G&&G.settings)].factor;}
@@ -1426,7 +1426,7 @@ function rulesHTML(){
   '<li><b>機器人難度：</b>簡單／中等（預設）／困難／專家四檔，快速單人與準備室可設定、全房共用，'+
   '斷線託管也用同一難度。簡單線索含糊、猜測偏差大、左右常猜錯；困難與專家線索精準、指針接近目標、'+
   '左右判斷準。猜測方機器人只依線索語意推測，不會偷看目標。</li>'+
-  '<li><b>機器人速度：</b>慢／中（預設）／快，快速單人與準備室可設定，房主更改會重置準備。'+
+  '<li><b>機器人速度：</b>超慢（思考3倍）／慢（思考2倍）／中（思考1倍，預設）／快（思考0.5倍），快速單人與準備室可設定，房主更改會重置準備。'+
   '全真人對局不顯示機器人難度與速度。</li>'+
   '<li><b>連線：</b>切到背景或其他分頁不會顯示斷線或被踢，回前景自動同步最新狀態。'+
   '房主離線時由最早加入的在線玩家自動接手主持，其他玩家不用重新加入、遊戲繼續。'+
@@ -1479,7 +1479,7 @@ function renderHome(){
     [["easy","簡單"],["normal","中等"],["hard","困難"],["expert","專家"]],h.botLevel)+
   '<p class="note">'+esc(BOT_LEVELS[h.botLevel].desc)+'</p>'+
   '<label class="fld">機器人出牌速度</label>'+segHTML("botSpeed",
-    [["slow","慢"],["normal","中"],["fast","快"]],h.botSpeed)+
+    [["xslow","超慢 3倍"],["slow","慢 2倍"],["normal","中 1倍"],["fast","快 0.5倍"]],h.botSpeed)+
   '<button type="button" class="btn coral home-btn" onclick="uiSolo()">開始單人測試</button>'+
   '<p class="note">對抗模式至少 4 人（每隊至少 2 人）；合作模式 2～5 人。'+
   '機器人出題會依目標位置給線索，猜測時也會在討論區給建議。</p></section>'+
@@ -1660,7 +1660,7 @@ function renderLobby(v){
       [["easy","簡單"],["normal","中等"],["hard","困難"],["expert","專家"]],botLevelOf(s))+
       '<p class="note">'+esc(BOT_LEVELS[botLevelOf(s)].desc)+'</p>'+
       '<label class="fld">機器人出牌速度</label>'+settingsSeg("botSpeed",
-      [["slow","慢"],["normal","中"],["fast","快"]],botSpeedOf(s))+
+      [["xslow","超慢 3倍"],["slow","慢 2倍"],["normal","中 1倍"],["fast","快 0.5倍"]],botSpeedOf(s))+
       '<label class="fld">進階題目卡</label>'+settingsSeg("advanced",
       [["1","包含進階卡"],["0","不含進階卡"]],s.advanced?"1":"0")+
       '<p class="note">對抗模式 4～12 人（每隊至少 2 人，含機器人）；合作模式 2～5 人。'+
@@ -1943,9 +1943,9 @@ function renderGame(v){
       '<div class="clue">「'+esc(v.clue)+'」</div></div>';
   else if(v.phase==="clue"&&iAmPsychic&&card){
     var sugg=shuffle([card[2],card[3],card[4],card[5],card[6]].slice());
-    html+='<div class="clue-box"><div class="small muted">目標區只有你看得到・想不到可點範例線索填入（可修改後再送出，機器人隊友也看得懂）</div>'+
+    html+='<div class="clue-box"><div class="small muted">目標區只有你看得到・想不到可點選範例線索（機器人隊友也看得懂）</div>'+
       '<div class="chips" style="justify-content:center">'+sugg.map(function(s){
-        return '<button type="button" class="chip" onclick="uiFillClue(this.textContent)">'+esc(s)+'</button>';
+        return '<button type="button" class="chip" onclick="uiClueText(this.textContent)">'+esc(s)+'</button>';
       }).join("")+'</div></div>';
   }
   if(canGuess){
@@ -2026,14 +2026,6 @@ function renderGame(v){
   var ci=document.getElementById("clueInput");
   var fk=v.round+"-"+v.cardIdx;
   if(ci&&client.ui.clueFocusKey!==fk){client.ui.clueFocusKey=fk;ci.focus();}
-}
-function uiFillClue(text){
-  /* 點範例線索只填入輸入框，不送出；玩家可修改後按「送出線索」才送出 */
-  var el=document.getElementById("clueInput");if(!el)return;
-  el.value=String(text||"").trim();
-  var err=document.getElementById("clueErr");if(err)err.textContent="";
-  el.focus();
-  try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}
 }
 function uiClue(){
   var el=document.getElementById("clueInput");
