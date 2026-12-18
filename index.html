@@ -2215,5 +2215,59 @@ html[data-theme="dark"] .full-rules-bottom{background:var(--panel,#111111);color
 <h3>合作模式（變體）</h3><p>2～5 人全體一隊，隨機 7 張卡，卡用完結束；無左右猜測。計分與對抗模式相同，指針落在哪一區就得幾分（中央 4 分區得 4 分），命中中央再補 1 張卡。結束依總分評級：21 分以上獲勝，33 分以上最高評級（其餘依序為 29、25、17、13、9、5 分等評級門檻）。</p>
 <h3>網頁版假設與操作</h3><ul><li>目標區寬度原版未公開，本版採 4 分區約光譜 6%、3 分區兩側各約 6%、2 分區兩側各約 6%。</li><li>機器人難度簡單／中等（預設）／困難／專家，快速單人與準備室可設定、全房共用，斷線託管也用同一難度；猜測方機器人只依線索語意推測，不會偷看目標。機器人速度超慢／慢／中（預設）／快；全真人對局不顯示機器人難度與速度。</li><li>切到背景或其他分頁不會顯示斷線或被踢，回前景自動同步；房主離線時由最早加入的在線玩家接手主持，遊戲繼續。離線玩家由機器人託管，用相同名字與房間碼可回來。私人筆記下一局自動清除；淺色白底黑字、深色黑底白字，可隨時切換。</li></ul>
 </details>
+<!-- scroll-preserve-v1: 玩家列/手牌列等捲動位置在重繪後保留，不跳回原位 -->
+<script>
+(function(){
+  if(window.__scrollPreserveV1)return;window.__scrollPreserveV1=1;
+  var store={};
+  function keyOf(el){
+    var base=(el.id?('#'+el.id):'')+'|'+(typeof el.className==='string'?el.className:'');
+    if(!el.id&&!el.className)return null;
+    var all=document.querySelectorAll(el.tagName.toLowerCase()+(el.id?'#'+CSS.escape(el.id):''));
+    var idx=0;for(var i=0;i<all.length;i++){if(all[i]===el){idx=i;break;}}
+    // 同 class 多個元素時用出現順序區分
+    if(!el.id&&el.className){
+      var same=document.getElementsByClassName(el.className.split(' ')[0]);
+      var n=0;for(var j=0;j<same.length;j++){if(same[j]===el){n=j;break;}}
+      return base+'|'+n;
+    }
+    return base+'|'+idx;
+  }
+  function excluded(el){
+    var s=((el.id||'')+' '+(typeof el.className==='string'?el.className:'')).toLowerCase();
+    return /chat|log|message|note|textarea/.test(s)||el.tagName==='TEXTAREA'||el.tagName==='INPUT';
+  }
+  document.addEventListener('scroll',function(e){
+    var el=e.target;
+    if(!el||el===document||el===window||!el.tagName||excluded(el))return;
+    if(el.scrollLeft||el.scrollTop){
+      var k=keyOf(el);if(k)store[k]={l:el.scrollLeft,t:el.scrollTop};
+    }
+  },true);
+  function restore(){
+    if(!Object.keys(store).length)return;
+    var els=document.querySelectorAll('body *');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(excluded(el))continue;
+      if(el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight)continue;
+      var k=keyOf(el);if(!k||!store[k])continue;
+      if(Math.abs(el.scrollLeft-store[k].l)>1)el.scrollLeft=store[k].l;
+      if(Math.abs(el.scrollTop-store[k].t)>1)el.scrollTop=store[k].t;
+    }
+  }
+  var pending=false;
+  function schedule(){
+    if(pending)return;pending=true;
+    requestAnimationFrame(function(){pending=false;restore();});
+  }
+  function start(){
+    if(!document.body)return;
+    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);
+  else start();
+})();
+</script>
 </body>
 </html>
