@@ -248,6 +248,64 @@ grid-template-areas:"top name" "top meta";column-gap:12px;align-items:center}
 .player-row .pname{margin:6px 0 0}
 .player-row .pmeta{margin-left:0}
 .score-pill{padding:5px 10px;font-size:.92rem}}
+/* 手機直向也跟電腦版一樣三欄牌桌：左玩家列・中轉盤・右行動按鈕，
+   只是縮小字體與間距塞進手機寬度，不再拆成上下直排 */
+@media(max-width:980px) and (orientation:portrait){
+.wrap{padding-left:6px;padding-right:6px}
+.scout-status{gap:6px}
+.round-box{min-width:52px;padding:7px 5px;border-radius:12px}
+.round-box .rl{font-size:.62rem;letter-spacing:.12em}
+.round-box .rn{font-size:1.12rem}.round-box .rn small{font-size:.66rem}
+.status-main{padding:8px 10px;border-radius:12px}
+.status-main .phase{font-size:.95rem}
+.status-main .instr{font-size:.78rem;line-height:1.45}
+.status-main .roomline{font-size:.72rem;gap:5px 8px;margin-top:4px}
+.status-main .roomcode{font-size:.95rem;letter-spacing:.16em}
+.copy-btn{padding:2px 7px;font-size:.68rem;min-height:26px}
+.last-action{padding:8px 10px;font-size:.8rem;gap:7px;margin-top:8px;border-radius:12px}
+.la-label{font-size:.72rem;padding:2px 8px}
+.table-grid{grid-template-columns:minmax(0,29%) minmax(0,1fr) minmax(0,27%);
+grid-template-areas:"players center actions";gap:6px;margin-top:8px}
+.players-col .card,.actions-col .card{padding:9px 7px;border-radius:12px}
+.players-col .card>h2,.actions-col .card>h2{font-size:.8rem;margin-bottom:6px;line-height:1.4}
+.team-head{margin-top:10px;flex-wrap:wrap;gap:2px 4px}
+.team-head h3{font-size:.8rem}.team-head .score{font-size:1.1rem}
+.player-row{display:block;padding:7px 1px}
+.player-top{flex-wrap:nowrap;gap:5px}
+.player-row .pdot{width:26px;height:26px;flex-basis:26px;font-size:.78rem}
+.score-pill{padding:3px 7px;font-size:.78rem}
+.score-pill small{font-size:.62rem}
+.player-row .pname{margin:5px 0 0;font-size:.78rem;line-height:1.45}
+.player-row .pmeta{margin:2px 0 0;font-size:.63rem;line-height:1.45}
+.badge{font-size:.62rem;padding:1px 5px;margin-left:3px;white-space:nowrap}
+.players-col .note{font-size:.7rem;line-height:1.5}
+.msg-bubble{padding:7px 9px;font-size:.8rem;border-radius:16px;margin-bottom:8px}
+.dial-card{padding:8px 6px 10px;border-radius:12px}
+.concepts{gap:6px}
+.concept{font-size:.95rem;max-width:48%}
+.concept .dir{font-size:.6rem;letter-spacing:.08em}
+.dial-card .note{font-size:.68rem}
+.clue-box{padding:8px 6px;margin-top:8px;border-radius:10px}
+.clue-box .clue{font-size:1.05rem}
+.clue-box .small{font-size:.68rem;line-height:1.5}
+.chips{gap:5px}
+.chip{padding:5px 9px;font-size:.75rem;min-height:32px}
+.action-pill{gap:5px;padding:8px 6px;border-radius:16px;margin-bottom:8px;min-height:52px}
+.action-icon{flex-basis:24px;width:24px;height:24px;border-radius:8px;font-size:.75rem}
+.action-pill>span:last-child{flex:1}
+.action-pill .at{font-size:.8rem}
+.action-pill .ad{font-size:.62rem;line-height:1.35}
+.actions-col label.fld{font-size:.85rem;margin-bottom:4px}
+.actions-col input[type=text]{padding:8px 7px;font-size:.82rem;min-height:40px;border-radius:10px}
+.actions-col .instr{font-size:.78rem;line-height:1.5}
+.bottom-hand{margin-top:8px;padding:10px;border-radius:14px}
+.bottom-hand .bh-head{font-size:.85rem;gap:6px}
+.bh-chip{font-size:.72rem;padding:2px 8px}
+.big-topic{gap:6px;margin-top:10px}
+.big-topic .bt-card{padding:10px 5px;border-radius:12px;font-size:1.05rem}
+.big-topic .bt-card small{font-size:.62rem;letter-spacing:.1em}
+.bt-arrow{font-size:1rem}
+.bottom-hand .small{font-size:.72rem}}
 </style>
 </head>
 <body>
@@ -412,10 +470,13 @@ var BOT_LEVELS={
 };
 function botLevelOf(s){return BOT_LEVELS[s&&s.botLevel]?s.botLevel:"normal";}
 function botLevelLabel(s){return BOT_LEVELS[botLevelOf(s)].label;}
-var BOT_SPEEDS={xslow:{label:"超慢",factor:6},slow:{label:"慢",factor:4},normal:{label:"中",factor:2},fast:{label:"快",factor:1}};
+/* 速度統一標準：超慢6／慢4／中2／快1，標籤只顯示超慢／慢／中／快；
+   實際延遲倍率=factor/2，讓「中」維持原本速度 */
+var BOT_SPEEDS={xslow:{label:"超慢",factor:6},slow:{label:"慢",factor:4},
+normal:{label:"中",factor:2},fast:{label:"快",factor:1}};
 function botSpeedOf(s){return BOT_SPEEDS[s&&s.botSpeed]?s.botSpeed:"normal";}
 function botSpeedLabel(s){return BOT_SPEEDS[botSpeedOf(s)].label;}
-function botSpeedFactor(G){return BOT_SPEEDS[botSpeedOf(G&&G.settings)].factor;}
+function botSpeedFactor(G){return BOT_SPEEDS[botSpeedOf(G&&G.settings)].factor/2;}
 function hasBotsIn(v){return !!v&&(v.settings.botCount>0||v.players.some(function(p){
   return p.isBot||(!p.isBot&&!p.connected);}));}
 var TEAM_NAMES=["左腦隊","右腦隊"];
@@ -816,7 +877,7 @@ function scheduleBots(){
     }
   }else if(G.phase==="reveal"){
     setTimeout(function(){if(token===botToken&&host===G)advanceAfterReveal();},
-      Math.round(9000*(factor>2?1.3:factor<2?0.55:1)));
+      Math.round(9000*(factor>1?1.3:factor<1?0.55:1)));
   }
 }
 function maybeBotChat(G,members,team,kind){
@@ -1943,9 +2004,9 @@ function renderGame(v){
       '<div class="clue">「'+esc(v.clue)+'」</div></div>';
   else if(v.phase==="clue"&&iAmPsychic&&card){
     var sugg=shuffle([card[2],card[3],card[4],card[5],card[6]].slice());
-    html+='<div class="clue-box"><div class="small muted">目標區只有你看得到・想不到可點選範例線索（機器人隊友也看得懂）</div>'+
+    html+='<div class="clue-box"><div class="small muted">目標區只有你看得到・想不到可點範例線索填入（可修改後再送出，機器人隊友也看得懂）</div>'+
       '<div class="chips" style="justify-content:center">'+sugg.map(function(s){
-        return '<button type="button" class="chip" onclick="uiClueText(this.textContent)">'+esc(s)+'</button>';
+        return '<button type="button" class="chip" onclick="uiFillClue(this.textContent)">'+esc(s)+'</button>';
       }).join("")+'</div></div>';
   }
   if(canGuess){
@@ -2026,6 +2087,14 @@ function renderGame(v){
   var ci=document.getElementById("clueInput");
   var fk=v.round+"-"+v.cardIdx;
   if(ci&&client.ui.clueFocusKey!==fk){client.ui.clueFocusKey=fk;ci.focus();}
+}
+function uiFillClue(text){
+  /* 點範例線索只填入輸入框，不送出；玩家可修改後按「送出線索」才送出 */
+  var el=document.getElementById("clueInput");if(!el)return;
+  el.value=String(text||"").trim();
+  var err=document.getElementById("clueErr");if(err)err.textContent="";
+  el.focus();
+  try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}
 }
 function uiClue(){
   var el=document.getElementById("clueInput");
