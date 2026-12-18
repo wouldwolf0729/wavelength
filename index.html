@@ -2191,5 +2191,29 @@ try{var _room=new URLSearchParams(location.search).get("room");
     client.inviteCode=_room.trim().toUpperCase();}catch(e){}
 render();
 </script>
+<style>
+.full-rules-bottom{box-sizing:border-box;width:100%;max-width:100%;margin:24px 0 0;padding:16px 20px 32px;background:var(--panel,#ffffff);color:var(--ink,#111111);border-top:2px solid var(--line,#c8c8c8);line-height:1.7;font-size:1rem;overflow-wrap:anywhere;word-break:break-word}
+html[data-theme="dark"] .full-rules-bottom{background:var(--panel,#111111);color:var(--ink,#ffffff)}
+.full-rules-bottom summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10px 4px;color:inherit}
+.full-rules-bottom h3{margin:20px 0 6px;font-size:1.05rem;color:inherit}
+.full-rules-bottom p,.full-rules-bottom li{color:inherit}
+.full-rules-bottom ul,.full-rules-bottom ol{margin:6px 0 10px;padding-left:1.4em}
+.full-rules-bottom table{box-sizing:border-box;width:100%;max-width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:.95rem}
+.full-rules-bottom th,.full-rules-bottom td{border:1px solid var(--line,#c8c8c8);padding:6px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+@media (max-width:640px){.full-rules-bottom{padding:14px 14px 28px;font-size:.97rem}.full-rules-bottom table{font-size:.88rem}.full-rules-bottom th,.full-rules-bottom td{padding:5px 6px}}
+</style>
+<details class="full-rules-bottom"><summary>完整規則（點開／收合）</summary><h2>心靈共感完整規則</h2>
+<h3>人數與目標</h3><p>對抗模式 4～12 人，分成左腦隊／右腦隊兩隊；合作模式 2～5 人全體一隊。原版標示 2～12 人，本網頁版 2～3 人以合作模式遊玩。出題者祕密看見目標區，只給一個簡潔線索，隊友轉動指針猜位置；對手再猜目標在指針左邊還是右邊。對抗模式先到 10 分的隊伍獲勝。</p>
+<h3>設置</h3><ul><li>兩隊人數大致相等，先手隊 0 分、後手隊 1 分。</li><li>題目卡共 260 組，同一局不重複抽同一張；每張公開兩端對立概念。</li><li>目標區由系統隨機決定，只有當回合出題者祕密看得到。</li></ul>
+<h3>流程</h3><ol>
+<li><b>出題：</b>出題隊輪一位出題者（不可連續同一人），抽一張題目卡公開兩端概念。出題者輸入一個簡潔線索（建議 5 字內；不要用程度修飾詞、不要用卡上的詞或同義詞、不要用數字標位置），送出後不可再發言或操作猜測。出題者每回合可換一張卡一次。</li>
+<li><b>猜測：</b>同隊隊員在隊內討論區討論，拖動指針決定位置，任一隊員按確認鎖定；確認前可調整。</li>
+<li><b>左右猜測：</b>對手隊猜目標中心在指針左邊或右邊，任一對手隊員確認。轉盤左右底下是相連的，左右以繞過底下相連處的最短方向為準：例如指針在最右端、目標中心在最左端接續處，算目標在指針右邊；指針在最左端、目標在最右端接續處，算左邊。</li>
+<li><b>揭曉計分：</b>揭曉目標區後依下表計分；之後換隊出題，或觸發追分規則（見下）。</li></ol>
+<h3>計分（區域 2-3-4-3-2）</h3><p>區域數字由左到右為 <b>2-3-4-3-2</b>：中央 <b>4 分</b>、相鄰兩區各 3 分、最外側兩區各 2 分。指針落在哪一區就得該區分數，區外 0 分，壓線取高分。目標區跨過左端或右端時，超出部分會在另一側底下接續出現相同顏色與數字，距離也以相連的最短距離計算（指針在最右端附近、目標在最左端附近，依繞過底下的距離計分，反之亦然）。對手左右猜對得 1 分，但出題隊命中中央 4 分時，對手即使左右猜對也不得分。</p>
+<h3>追分與勝利</h3><ul><li><b>追分：</b>出題隊得 4 分且總分仍落後，立即再一回合（換出題者），可連續觸發；否則換隊出題。</li><li><b>勝利：</b>任一隊達 10 分結束、高分者勝；平手則兩隊各一驟死回合比該回合得分（含左右猜測），再平手重複。</li></ul>
+<h3>合作模式（變體）</h3><p>2～5 人全體一隊，隨機 7 張卡，卡用完結束；無左右猜測。計分與對抗模式相同，指針落在哪一區就得幾分（中央 4 分區得 4 分），命中中央再補 1 張卡。結束依總分評級：21 分以上獲勝，33 分以上最高評級（其餘依序為 29、25、17、13、9、5 分等評級門檻）。</p>
+<h3>網頁版假設與操作</h3><ul><li>目標區寬度原版未公開，本版採 4 分區約光譜 6%、3 分區兩側各約 6%、2 分區兩側各約 6%。</li><li>機器人難度簡單／中等（預設）／困難／專家，快速單人與準備室可設定、全房共用，斷線託管也用同一難度；猜測方機器人只依線索語意推測，不會偷看目標。機器人速度超慢／慢／中（預設）／快；全真人對局不顯示機器人難度與速度。</li><li>切到背景或其他分頁不會顯示斷線或被踢，回前景自動同步；房主離線時由最早加入的在線玩家接手主持，遊戲繼續。離線玩家由機器人託管，用相同名字與房間碼可回來。私人筆記下一局自動清除；淺色白底黑字、深色黑底白字，可隨時切換。</li></ul>
+</details>
 </body>
 </html>
