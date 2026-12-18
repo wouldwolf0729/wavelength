@@ -248,64 +248,91 @@ grid-template-areas:"top name" "top meta";column-gap:12px;align-items:center}
 .player-row .pname{margin:6px 0 0}
 .player-row .pmeta{margin-left:0}
 .score-pill{padding:5px 10px;font-size:.92rem}}
-/* 手機直向也跟電腦版一樣三欄牌桌：左玩家列・中轉盤・右行動按鈕，
-   只是縮小字體與間距塞進手機寬度，不再拆成上下直排 */
+/* 手機直式 BGA 式版面（2026-12-18 使用者截圖定案）：最上方一兩條薄玩家/隊伍列
+   （頭像＋名字橫排＋分數小藥丸，出題者亮框，點玩家看詳細）、薄提示列
+   （回合/階段/上一位行動）、中央轉盤佔最大寬度、底部線索與行動小藥丸、
+   自己的題目卡一排，聊天/紀錄/筆記在下方。不要左欄、不橫溢；電腦版不變。 */
 @media(max-width:980px) and (orientation:portrait){
-.wrap{padding-left:6px;padding-right:6px}
-.scout-status{gap:6px}
-.round-box{min-width:52px;padding:7px 5px;border-radius:12px}
-.round-box .rl{font-size:.62rem;letter-spacing:.12em}
-.round-box .rn{font-size:1.12rem}.round-box .rn small{font-size:.66rem}
-.status-main{padding:8px 10px;border-radius:12px}
-.status-main .phase{font-size:.95rem}
+.wrap{padding:46px 6px 16px}.wrap.in-room{padding-top:46px}
+#app{display:flex;flex-direction:column}
+.table-grid{display:contents}
+.players-col{order:1}.scout-status{order:2}.last-action{order:3}
+#app>.winner-banner{order:3}.center-col{order:4}.actions-col{order:5}
+.bottom-hand{order:6}.game-grid{order:7}#app>section.card{order:8}
+#app>.winner-banner{order:3}
+/* 頂部薄玩家/隊伍列 */
+.players-col .card{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;
+padding:7px 8px;margin-top:0;border-radius:12px}
+.players-col .card>h2{display:none}
+.team-head{margin:0;gap:4px;justify-content:flex-start}
+.team-head h3{font-size:.76rem}.team-head .score{font-size:.98rem}
+.player-row .badge,.player-row .p-suffix{display:none}
+.player-row{display:flex;align-items:center;gap:5px;padding:3px 8px 3px 3px;
+border:1.5px solid var(--line);border-radius:999px;background:var(--panel2);cursor:pointer}
+.player-row.is-me{background:var(--soft);border-color:var(--accent)}
+.player-row.is-psychic{border-color:#d9a400;box-shadow:0 0 0 2px #ffd54f}
+.player-top{flex-wrap:nowrap;gap:4px}
+.player-row .pdot{width:23px;height:23px;flex-basis:23px;font-size:.72rem}
+.score-pill{padding:2px 7px;font-size:.74rem}
+.score-pill small{font-size:.6rem}
+.player-row .pname{margin:0;font-size:.8rem;line-height:1.3;white-space:nowrap}
+.player-row .pmeta{display:none}
+.badge{font-size:.6rem;padding:1px 5px;margin-left:3px;white-space:nowrap}
+.players-col .note{font-size:.68rem;margin:0;line-height:1.4}
+/* 薄提示列 */
+.scout-status{gap:6px;margin-top:6px}
+.round-box{min-width:50px;padding:6px 5px;border-radius:12px}
+.round-box .rl{font-size:.6rem;letter-spacing:.12em}
+.round-box .rn{font-size:1.08rem}.round-box .rn small{font-size:.64rem}
+.status-main{padding:7px 10px;border-radius:12px}
+.status-main .phase{font-size:.96rem}
 .status-main .instr{font-size:.78rem;line-height:1.45}
-.status-main .roomline{font-size:.72rem;gap:5px 8px;margin-top:4px}
-.status-main .roomcode{font-size:.95rem;letter-spacing:.16em}
-.copy-btn{padding:2px 7px;font-size:.68rem;min-height:26px}
-.last-action{padding:8px 10px;font-size:.8rem;gap:7px;margin-top:8px;border-radius:12px}
-.la-label{font-size:.72rem;padding:2px 8px}
-.table-grid{grid-template-columns:minmax(0,29%) minmax(0,1fr) minmax(0,27%);
-grid-template-areas:"players center actions";gap:6px;margin-top:8px}
-.players-col .card,.actions-col .card{padding:9px 7px;border-radius:12px}
-.players-col .card>h2,.actions-col .card>h2{font-size:.8rem;margin-bottom:6px;line-height:1.4}
-.team-head{margin-top:10px;flex-wrap:wrap;gap:2px 4px}
-.team-head h3{font-size:.8rem}.team-head .score{font-size:1.1rem}
-.player-row{display:block;padding:7px 1px}
-.player-top{flex-wrap:nowrap;gap:5px}
-.player-row .pdot{width:26px;height:26px;flex-basis:26px;font-size:.78rem}
-.score-pill{padding:3px 7px;font-size:.78rem}
-.score-pill small{font-size:.62rem}
-.player-row .pname{margin:5px 0 0;font-size:.78rem;line-height:1.45}
-.player-row .pmeta{margin:2px 0 0;font-size:.63rem;line-height:1.45}
-.badge{font-size:.62rem;padding:1px 5px;margin-left:3px;white-space:nowrap}
-.players-col .note{font-size:.7rem;line-height:1.5}
-.msg-bubble{padding:7px 9px;font-size:.8rem;border-radius:16px;margin-bottom:8px}
-.dial-card{padding:8px 6px 10px;border-radius:12px}
-.concepts{gap:6px}
-.concept{font-size:.95rem;max-width:48%}
-.concept .dir{font-size:.6rem;letter-spacing:.08em}
+.status-main .roomline{font-size:.7rem;gap:4px 8px;margin-top:4px}
+.status-main .roomcode{font-size:.92rem;letter-spacing:.16em}
+.copy-btn{padding:2px 7px;font-size:.66rem;min-height:26px}
+.last-action{padding:7px 10px;font-size:.78rem;gap:7px;margin-top:6px;border-radius:12px}
+.la-label{font-size:.7rem;padding:2px 8px}
+.winner-banner{margin-top:6px;padding:12px}
+.winner-banner .big{font-size:1.3rem}
+/* 中央轉盤最大寬 */
+.center-col{margin-top:8px}
+.msg-bubble{padding:7px 12px;font-size:.85rem;border-radius:999px;margin-bottom:7px}
+.dial-card{padding:8px 4px 10px;border-radius:14px}
+.dial-wrap,.concepts{max-width:100%}
+.concepts{gap:8px;padding:0 6px}
+.concept{font-size:1.12rem;max-width:48%}
+.concept .dir{font-size:.62rem;letter-spacing:.1em}
 .dial-card .note{font-size:.68rem}
-.clue-box{padding:8px 6px;margin-top:8px;border-radius:10px}
-.clue-box .clue{font-size:1.05rem}
-.clue-box .small{font-size:.68rem;line-height:1.5}
-.chips{gap:5px}
-.chip{padding:5px 9px;font-size:.75rem;min-height:32px}
-.action-pill{gap:5px;padding:8px 6px;border-radius:16px;margin-bottom:8px;min-height:52px}
-.action-icon{flex-basis:24px;width:24px;height:24px;border-radius:8px;font-size:.75rem}
-.action-pill>span:last-child{flex:1}
-.action-pill .at{font-size:.8rem}
-.action-pill .ad{font-size:.62rem;line-height:1.35}
-.actions-col label.fld{font-size:.85rem;margin-bottom:4px}
-.actions-col input[type=text]{padding:8px 7px;font-size:.82rem;min-height:40px;border-radius:10px}
-.actions-col .instr{font-size:.78rem;line-height:1.5}
+.clue-box{padding:8px;margin-top:8px;border-radius:12px;max-width:100%}
+.clue-box .clue{font-size:1.25rem}
+.clue-box .small{font-size:.72rem;line-height:1.5}
+.chips{gap:6px}
+.chip{padding:6px 11px;font-size:.82rem;min-height:36px}
+/* 底部線索/行動小藥丸 */
+.actions-col{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.actions-col .card{flex:1 1 100%;margin-top:0;padding:10px 12px;border-radius:14px}
+.actions-col>div{flex:0 0 100%;height:0!important}
+.action-pill{flex:1 1 150px;width:auto;gap:8px;padding:8px 11px;border-radius:999px;
+margin-bottom:0;min-height:50px}
+.action-icon{flex-basis:28px;width:28px;height:28px;border-radius:50%;font-size:.85rem}
+.action-pill .at{font-size:.92rem}
+.action-pill .ad{font-size:.64rem;line-height:1.3}
+.actions-col label.fld{font-size:.9rem;margin-bottom:4px}
+.actions-col input[type=text]{padding:9px 11px;font-size:1rem;min-height:46px}
+.actions-col .instr{font-size:.85rem;line-height:1.55}
+.actions-col .card>h2{font-size:.95rem;margin-bottom:4px}
+/* 底部自己題目卡一排 */
 .bottom-hand{margin-top:8px;padding:10px;border-radius:14px}
-.bottom-hand .bh-head{font-size:.85rem;gap:6px}
+.bottom-hand .bh-head{font-size:.86rem;gap:6px}
 .bh-chip{font-size:.72rem;padding:2px 8px}
-.big-topic{gap:6px;margin-top:10px}
-.big-topic .bt-card{padding:10px 5px;border-radius:12px;font-size:1.05rem}
-.big-topic .bt-card small{font-size:.62rem;letter-spacing:.1em}
-.bt-arrow{font-size:1rem}
-.bottom-hand .small{font-size:.72rem}}
+.big-topic{gap:7px;margin-top:9px}
+.big-topic .bt-card{padding:11px 6px;border-radius:12px;font-size:1.15rem}
+.big-topic .bt-card small{font-size:.62rem;letter-spacing:.12em}
+.bt-arrow{font-size:1.05rem}
+.bottom-hand .small{font-size:.72rem}
+/* 聊天/紀錄/規則在下方 */
+.game-grid{grid-template-columns:1fr;gap:0}
+.chat-log{max-height:180px}.log{max-height:190px}}
 </style>
 </head>
 <body>
@@ -470,13 +497,13 @@ var BOT_LEVELS={
 };
 function botLevelOf(s){return BOT_LEVELS[s&&s.botLevel]?s.botLevel:"normal";}
 function botLevelLabel(s){return BOT_LEVELS[botLevelOf(s)].label;}
-/* 速度統一標準：超慢6／慢4／中2／快1，標籤只顯示超慢／慢／中／快；
-   實際延遲倍率=factor/2，讓「中」維持原本速度 */
+/* 速度統一標準：超慢=思考6倍／慢=4倍／中=2倍（預設）／快=1倍（基準間隔）；
+   畫面標籤只顯示超慢／慢／中／快，不顯示倍率文字 */
 var BOT_SPEEDS={xslow:{label:"超慢",factor:6},slow:{label:"慢",factor:4},
 normal:{label:"中",factor:2},fast:{label:"快",factor:1}};
 function botSpeedOf(s){return BOT_SPEEDS[s&&s.botSpeed]?s.botSpeed:"normal";}
 function botSpeedLabel(s){return BOT_SPEEDS[botSpeedOf(s)].label;}
-function botSpeedFactor(G){return BOT_SPEEDS[botSpeedOf(G&&G.settings)].factor/2;}
+function botSpeedFactor(G){return BOT_SPEEDS[botSpeedOf(G&&G.settings)].factor;}
 function hasBotsIn(v){return !!v&&(v.settings.botCount>0||v.players.some(function(p){
   return p.isBot||(!p.isBot&&!p.connected);}));}
 var TEAM_NAMES=["左腦隊","右腦隊"];
@@ -877,7 +904,7 @@ function scheduleBots(){
     }
   }else if(G.phase==="reveal"){
     setTimeout(function(){if(token===botToken&&host===G)advanceAfterReveal();},
-      Math.round(9000*(factor>1?1.3:factor<1?0.55:1)));
+      Math.round(9000*Math.min(1.3,Math.max(0.55,factor/2))));
   }
 }
 function maybeBotChat(G,members,team,kind){
@@ -1452,6 +1479,11 @@ function showCardInfo(){
   document.getElementById("infoOverlay").hidden=false;
 }
 function closeCardInfo(){document.getElementById("infoOverlay").hidden=true;}
+function showPlayerInfo(el){
+  document.getElementById("infoTitle").textContent=el.getAttribute("data-name")||"玩家";
+  document.getElementById("infoBody").innerHTML="<p>"+esc(el.getAttribute("data-meta")||"")+"</p>";
+  document.getElementById("infoOverlay").hidden=false;
+}
 function bannerHTML(){
   return '<div class="banner"><h1>心靈共感</h1>'+
   '<p>兩隊對抗的讀心遊戲：出題者祕密看見目標區，只給一個簡潔線索，隊友轉動指針猜位置；'+
@@ -1930,13 +1962,20 @@ function playerRowHTML(v,p){
   var badges="";
   if(p.seatId===(v.hostSeatId||"s1"))badges+='<span class="badge">房主</span>';
   if(isPsychic&&v.phase!=="lobby")badges+='<span class="badge psychic">出題者</span>';
-  return '<div class="player-row"><div class="player-top">'+
+  return '<div class="player-row'+(isMe?" is-me":"")+
+    (isPsychic&&v.phase!=="lobby"?" is-psychic":"")+
+    '" role="button" tabindex="0" title="點看玩家詳細" data-name="'+
+    esc(p.name+(isMe?"（你）":"")+(p.isBot?"（機器人）":""))+
+    '" data-meta="'+esc(meta+"・"+status+"・目前 "+score+" 分")+
+    '" onclick="showPlayerInfo(this)" '+
+    'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();showPlayerInfo(this);}"><div class="player-top">'+
     '<div class="pdot" style="background:'+color+(isPsychic&&v.phase!=="lobby"?
       ';box-shadow:0 0 0 3px #ffd54f':"")+'">'+esc(p.name.slice(0,1))+'</div>'+
     '<span class="score-pill"'+(isMe?' style="box-shadow:0 0 0 2.5px #ffd54f"':"")+'>'+
     score+' <small>'+esc(status)+'</small></span></div>'+
     '<div class="pname'+(isMe?" me":"")+'">'+esc(p.name)+
-    (isMe?"（你）":"")+(p.isBot?"（機器人）":"")+badges+'</div>'+
+    (isMe?'<span class="p-suffix">（你）</span>':"")+
+    (p.isBot?'<span class="p-suffix">（機器人）</span>':"")+badges+'</div>'+
     '<div class="pmeta">'+esc(meta)+'</div></div>';
 }
 function renderGame(v){
