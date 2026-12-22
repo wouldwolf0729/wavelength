@@ -696,7 +696,8 @@ function hostOnConnection(conn){
 }
 function hostHandleJoin(conn,data){
   var G=host,name=String(data.name||"").trim().slice(0,12)||"玩家",existing=null;
-  G.players.forEach(function(p){if(!p.isBot&&!p.connected&&p.name===name)existing=p;});
+  G.players.forEach(function(p){if(!p.isBot&&p.name===name&&p.seatId!==(G.hostSeatId||"s1")&&
+    (!p.connected||!client.conns[p.seatId]||!client.conns[p.seatId].open))existing=p;});
   if(existing){
     if(client.disconnectTimers[existing.seatId]){
       clearTimeout(client.disconnectTimers[existing.seatId]);
@@ -1122,6 +1123,47 @@ function backToLobby(){
   G.players.forEach(function(p){p.ready=false;});
   log(G,"回到準備室。");broadcast();
 }
+function hostKickPlayer(seatId){
+  if(client.mode!=="host"||client.solo||!host) return;
+  var G=host,p=playerById(G,seatId);
+  if(!p||p.isBot||seatId===client.mySeatId||seatId===(G.hostSeatId||"s1")) return;
+  var conn=client.conns[seatId];
+  if(conn){
+    try{ conn.send({t:"kicked",msg:"你已被房主移出房間。"}); }catch(e){}
+    setTimeout(function(){ try{ conn.close(); }catch(e){} },300);
+  }
+  if(client.disconnectTimers[seatId]){
+    clearTimeout(client.disconnectTimers[seatId]);
+    delete client.disconnectTimers[seatId];
+  }
+  delete client.conns[seatId];
+  if(G.phase==="lobby"){
+    G.players=G.players.filter(function(x){return x.seatId!==seatId;});
+    resetReady(G);
+    cancelCountdown();
+    log(G,p.name+" 已被房主移出房間，全員準備已重置。");
+  }else{
+    p.isBot=true; p.connected=false; p.ready=true;
+    log(G,p.name+" 已被房主移出房間，座位由機器人接手，本局繼續。");
+  }
+  broadcast(); scheduleBots(); maybeCountdown();
+}
+function uiKickPlayer(seatId){
+  if(client.mode!=="host"||client.solo||!client.view) return;
+  var p=null;
+  client.view.players.forEach(function(x){ if(x.seatId===seatId) p=x; });
+  if(!p||p.isBot||seatId===client.mySeatId) return;
+  var inGame=client.view.phase!=="lobby";
+  if(!window.confirm("確定要踢出「"+p.name+"」嗎？"+
+      (inGame?"他的座位會由機器人接手，本局繼續。":"他會離開準備室。"))) return;
+  hostKickPlayer(seatId);
+}
+function kickBtnHtml(v,p){
+  if(client.mode!=="host"||client.solo||p.isBot||p.seatId===client.mySeatId||
+     p.seatId===(v.hostSeatId||"s1")) return "";
+  return '<button type="button" class="btn" style="flex:0 0 auto;padding:4px 10px;font-size:.8rem" '+
+    'onclick="event.stopPropagation();uiKickPlayer(\''+p.seatId+'\')">踢出</button>';
+}
 function hostHandleAction(seatId,a){
   var G=host,p=playerById(G,seatId);if(!p)return;
   var isHost=seatId===(G.hostSeatId||"s1");
@@ -1209,13 +1251,26 @@ function startHeartbeat(){
   },5000);
 }
 var joinTries=0;
+var joinRetryTimer=null;
+function joinAttemptText(){
+  return "（第 "+(joinTries+1)+" 次嘗試，最多 6 次）";
+}
+function uiCancelJoin(){
+  if(joinRetryTimer){ clearTimeout(joinRetryTimer); joinRetryTimer=null; }
+  client.error="已取消加入。";
+  leaveToHome(true);
+  render();
+}
 /* 朋友首次加入時房主可能正切回前景重新登記房間碼：peer-unavailable／
    逾時先自動重試約 5 次（間隔 2.5 秒）才顯示找不到房間；
    已在房間內的重連失敗維持原 scheduleReconnect／接手流程，不走這裡。 */
 function retryFirstJoin(){
+  if(joinRetryTimer) return true; /* 同時只跑一條加入重試 */
   if(joinTries>=5) return false;
   joinTries++;
-  setTimeout(function(){
+  render();
+  joinRetryTimer=setTimeout(function(){
+    joinRetryTimer=null;
     if(client.mode==="guest"&&client.joining&&!client.settled) connectToHost(false);
   },2500);
   return true;
@@ -1269,6 +1324,10 @@ function connectToHost(isReconnect){
           }else if(!client.migrating)client.notice="";
           startHeartbeat();render();
         }
+        else if(data.t==="kicked"){
+          client.error=data.msg||"你已被房主移出房間。";
+          leaveToHome(true);render();
+        }
         else if(data.t==="reject"){
           if(client.settled&&isReconnect){scheduleReconnect();return;}
           client.error=data.msg;leaveToHome(true);render();
@@ -1315,6 +1374,7 @@ function connectToHost(isReconnect){
   });
 }
 function joinRoom(name,code){
+  if(client.joining) return; /* 已在加入中，不再開第二條 */
   joinTries=0;
   client.mode="guest";client.myName=name;client.code=code;client.error="";
   client.notice="";client.joining=true;client.settled=false;client.snapshot=null;
@@ -1618,7 +1678,8 @@ function renderHome(){
   var counts=[];for(var i=2;i<=12;i++)counts.push([i,i+" 人"]);
   var html=topActionsHTML(null)+bannerHTML();
   if(client.error)html+='<div class="err">'+esc(client.error)+'</div>';
-  if(client.joining)html+='<div class="notice">正在加入房間 '+esc(client.code)+' …</div>';
+  if(client.joining)html+='<div class="notice">正在加入房間 '+esc(client.code)+' …'+joinAttemptText()+
+    ' <button type="button" class="btn" style="padding:4px 12px" onclick="uiCancelJoin()">取消加入</button></div>';
   html+='<div class="home-grid">'+
   '<section class="card"><h2>建立房間</h2>'+
   '<label class="fld" for="hostName">你的名字</label>'+
@@ -1687,6 +1748,7 @@ function playerHTML(v,p,opts){
   var extra="";
   if(opts.teamBtn)extra='<button type="button" class="btn" onclick="uiTeam(\''+p.seatId+'\')">換到'+
     TEAM_NAMES[1-p.team]+'</button>';
+  extra+=kickBtnHtml(v,p);
   return '<div class="player'+(isMe?" me":"")+(isPsychic&&v.phase!=="lobby"?" turn":"")+'">'+
     '<div class="pdot" style="background:'+color+'">'+esc(p.name.slice(0,1))+'</div>'+
     '<div class="grow"><div class="pname">'+esc(p.name)+badges+'</div>'+
@@ -2046,7 +2108,7 @@ function playerRowHTML(v,p){
     '<div class="pname'+(isMe?" me":"")+'">'+esc(p.name)+
     (isMe?'<span class="p-suffix">（你）</span>':"")+
     (p.isBot?'<span class="p-suffix">（機器人）</span>':"")+badges+'</div>'+
-    '<div class="pmeta">'+esc(meta)+'</div></div>';
+    '<div class="pmeta">'+esc(meta)+'</div>'+kickBtnHtml(v,p)+'</div>';
 }
 function renderGame(v){
   var me=meOf(v),coop=v.settings.mode==="coop",isHost=client.mode==="host";
@@ -2195,14 +2257,14 @@ function renderGame(v){
   scrollRoomChat();
   var ci=document.getElementById("clueInput");
   var fk=v.round+"-"+v.cardIdx;
-  if(ci&&client.ui.clueFocusKey!==fk){client.ui.clueFocusKey=fk;ci.focus();}
+  if(ci&&client.ui.clueFocusKey!==fk){client.ui.clueFocusKey=fk;ci.focus({preventScroll:true});}
 }
 function uiFillClue(text){
   /* 點範例線索只填入輸入框，不送出；玩家可修改後按「送出線索」才送出 */
   var el=document.getElementById("clueInput");if(!el)return;
   el.value=String(text||"").trim();
   var err=document.getElementById("clueErr");if(err)err.textContent="";
-  el.focus();
+  el.focus({preventScroll:true});
   try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}
 }
 function uiClue(){
@@ -2253,7 +2315,7 @@ function render(){
   if(client.ui.scrollKey!==scrollKey){client.ui.scrollKey=scrollKey;window.scrollTo(0,0);}
   Object.keys(keep).forEach(function(id){
     var el=document.getElementById(id);
-    if(el){el.value=keep[id];el.focus();}
+    if(el){el.value=keep[id];el.focus({preventScroll:true});}
   });
 }
 try{var _room=new URLSearchParams(location.search).get("room");
